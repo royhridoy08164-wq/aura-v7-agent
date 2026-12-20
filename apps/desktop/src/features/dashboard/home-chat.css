@@ -344,3 +344,71 @@
 .home-chat-tab-new:disabled { opacity: 0.4; cursor: not-allowed; }
 .home-chat { display: flex; flex-direction: column; min-height: 0; height: 100%; }
 .home-chat-msg { line-height: 1.65; }
+
+/* ═══ v7.10 chat surface polish ════════════════════════════════════════════
+   Message bubbles and the composer refined to the same calm surface language:
+   one border, soft accent for the user, rounded 14px bubbles and a composer
+   that reads as one input box instead of loose parts. */
+
+.home-chat-tabs {
+  gap: 4px;
+  padding: 8px 14px 0;
+}
+.home-chat-tab { border-radius: 10px 10px 0 0; background: transparent; }
+.home-chat-tab.is-active {
+  background: var(--bg-2);
+  border-color: var(--line);
+}
+.home-chat-tab-btn { font-size: 12px; padding: 8px 10px 8px 12px; }
+.home-chat-tab-new { width: 28px; height: 28px; border-radius: var(--r-sm); }
+
+.home-chat-messages { gap: 12px; }
+.home-chat-msg {
+  max-width: 92%;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-1);
+  line-height: 1.65;
+}
+.home-chat-msg.msg-user {
+  margin-left: auto;
+  background: var(--accent-soft);
+  border-color: color-mix(in oklab, var(--accent) 30%, var(--line));
+}
+.home-chat-msg.msg-error {
+  border-color: color-mix(in oklab, var(--danger) 45%, var(--line));
+  color: var(--danger);
+}
+.home-chat-compose {
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+}
+.home-chat-compose input {
+  border: none;
+  background: transparent;
+  padding: 9px 12px;
+  font-size: 13.5px;
+}
+.home-chat-compose input:focus { outline: none; border: none; }
+.home-chat-iconbtn, .home-chat-send {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-pill);
+}
+.home-chat-send {
+  background: var(--accent);
+  color: var(--bg-0);
+  font-weight: 700;
+}
+.home-chat-send:hover:not(:disabled) { filter: brightness(1.1); }
+.home-chat-empty { padding: 28px 18px; }
+.home-chat-empty-icon { font-size: 26px; color: var(--accent); }
+.home-chat-typing {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-1);
+}

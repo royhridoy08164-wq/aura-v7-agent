@@ -334,3 +334,95 @@
 :root[data-theme='light'] .voice-status.connected { color: var(--ok); border-color: var(--ok); }
 :root[data-theme='light'] .voice-status.connecting,
 :root[data-theme='light'] .voice-status.stopping { color: var(--warning); }
+
+/* ═══ v7.10 — light theme joins the unified surface language ════════════════
+   The blocks above predate the token-driven panels and pin their own hexes,
+   which would out-specify the new v7.10 rules in light mode. These final
+   assertions repeat the same token-based look under the light selector so both
+   themes render one design. */
+
+:root[data-theme='light'] .home-module-button {
+  background: transparent;
+  background-image: none;
+  color: var(--fg-2);
+  border-color: transparent;
+}
+:root[data-theme='light'] .home-module-button:hover {
+  background: var(--bg-2);
+  border-color: var(--line);
+  color: var(--fg-0);
+}
+:root[data-theme='light'] .home-avatar-card,
+:root[data-theme='light'] .home-visual-hub,
+:root[data-theme='light'] .home-world-panel {
+  background: var(--bg-1);
+  border-color: var(--line);
+}
+:root[data-theme='light'] .home-memory-card {
+  background: var(--bg-2);
+  border-color: var(--line);
+}
+:root[data-theme='light'] .home-memory-card:hover { border-color: var(--accent); }
+:root[data-theme='light'] .home-open-voice {
+  background: var(--bg-2);
+  color: var(--fg-1);
+  border-color: var(--line-strong);
+}
+:root[data-theme='light'] .home-open-voice:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+:root[data-theme='light'] .voice-channel-pill {
+  background: var(--bg-2);
+  border-color: var(--line);
+  color: var(--fg-2);
+}
+:root[data-theme='light'] .home-chat-msg {
+  background: var(--bg-1);
+  border-color: var(--line);
+}
+:root[data-theme='light'] .home-chat-msg.msg-user {
+  background: var(--accent-soft);
+  border-color: color-mix(in oklab, var(--accent) 30%, var(--line));
+}
+:root[data-theme='light'] .voice-transcript li {
+  background: var(--bg-1);
+  border-color: var(--line);
+}
+:root[data-theme='light'] .voice-transcript li.user {
+  background: var(--accent-soft);
+  border-color: color-mix(in oklab, var(--accent) 30%, var(--line));
+}
+:root[data-theme='light'] .topbar {
+  background: color-mix(in oklab, var(--bg-1) 92%, transparent);
+  border-color: var(--line);
+}
+:root[data-theme='light'] .module-nav {
+  background: var(--bg-1);
+  border-color: var(--line);
+}
+:root[data-theme='light'] .nav-item.active {
+  background: var(--accent-soft);
+  color: var(--fg-0);
+  border-color: color-mix(in oklab, var(--accent) 25%, var(--line));
+  box-shadow: none;
+}
+:root[data-theme='light'] .character-presence {
+  background: var(--bg-1);
+  border-color: var(--line);
+}
+:root[data-theme='light'] .card {
+  background: var(--bg-1);
+  border-color: var(--line);
+}
+:root[data-theme='light'] .btn {
+  background: var(--bg-2);
+  color: var(--fg-1);
+  border-color: var(--line-strong);
+}
+:root[data-theme='light'] .btn.primary {
+  background: var(--accent);
+  color: var(--bg-0);
+  border-color: var(--accent);
+}

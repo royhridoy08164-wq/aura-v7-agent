@@ -423,3 +423,113 @@
   .home-health-details .dash-tiles { grid-template-columns: 1fr 1fr; }
   .home-voice-shell { height: 600px; min-height: 0; }
 }
+
+/* ═══ v7.10 professional surface pass ═══════════════════════════════════════
+   Replaces the toy-like sci-fi dressing (glow gradients, coloured button
+   rainbows, decorative connectors) with one calm surface language: neutral
+   cards, a single accent, consistent 10/12px radii and readable type. Both
+   themes read from the same tokens. */
+
+.home-connectors { display: none; }
+
+.home-kicker, .home-module-label, .visual-hub-kicker, .home-avatar-brand,
+.home-avatar-overline, .home-world-date, .home-world-subtitle, .visual-hub-overline {
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+/* module nav — a quiet tool list, not a button rainbow */
+.home-module-nav { gap: 6px; padding: 0; }
+.home-module-label { margin: 0 4px 3px; }
+.home-module-button {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--fg-2);
+  font: 600 11px var(--font);
+  letter-spacing: .04em;
+  grid-template-columns: 26px minmax(0, 1fr) 12px;
+  box-shadow: none;
+}
+.home-module-button:hover {
+  transform: none;
+  filter: none;
+  border-color: var(--line);
+  background: var(--bg-2);
+  color: var(--fg-0);
+}
+.home-module-icon {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--fg-2);
+  background: var(--bg-1);
+}
+.module-cyan, .module-green, .module-rose, .module-slate, .module-screen {
+  background-image: none;
+  color: var(--fg-2);
+}
+.module-cyan .home-module-icon { color: var(--accent); }
+.module-green .home-module-icon { color: var(--ok); }
+.module-rose .home-module-icon { color: var(--danger); }
+.module-slate .home-module-icon { color: var(--fg-2); }
+.module-screen .home-module-icon { color: var(--r1); }
+
+/* hero + hub cards — plain surfaces, one border, no glow soup */
+.home-avatar-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-1);
+  box-shadow: var(--shadow);
+  grid-template-rows: auto minmax(140px, 1fr) auto auto;
+}
+.home-avatar-card::before { display: none; }
+.home-avatar-toolbar { border-bottom: 1px solid var(--line); }
+.home-avatar-copy h1 { font-size: 24px; letter-spacing: .01em; }
+.home-avatar-overline { display: block; margin-bottom: 4px; }
+.home-visual-hub {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-1);
+}
+.visual-hub-header { border-bottom: 1px solid var(--line); }
+.visual-hub-copy h3 { font-size: 18px; }
+.visual-hub-overline { display: block; margin-bottom: 6px; }
+
+/* world panel — calmer cards */
+.home-world-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-1);
+}
+.home-world-header { border-bottom: 1px solid var(--line); }
+.home-memory-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+}
+.home-memory-card:hover { border-color: var(--accent); }
+.home-memory-empty { border: 1px dashed var(--line-strong); border-radius: var(--r-md); }
+
+/* the status chip under the hero stays, but quieter */
+.voice-channel-pill {
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg-2);
+  color: var(--fg-2);
+}
+.home-system-state { color: var(--fg-2); }
+.home-open-voice {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  padding: 7px 14px;
+  color: var(--fg-1);
+  background: var(--bg-2);
+  font-weight: 600;
+}
+.home-open-voice:hover { border-color: var(--accent); color: var(--accent); }

@@ -52,3 +52,61 @@
 .voice-command-state { margin: 0; font-size: 12px; color: var(--fg-3); }
 .voice-command-step { margin: 0; font-size: 12px; color: var(--fg-2); }
 .voice-command-error { margin: 0; font-size: 12px; color: #ff6b6b; }
+
+/* ═══ v7.10 transcript surface ═════════════════════════════════════════════
+   Action buttons no longer sit on every message (they were the biggest source
+   of visual clutter in the real screenshots). They stay in the DOM and the
+   accessibility tree — they simply fade in on hover/focus, like modern chat
+   apps do. User lines get a soft accent tint; AURA lines stay neutral. */
+
+.voice-transcript { max-height: 360px; }
+.voice-transcript ol { gap: 12px; }
+.voice-transcript li {
+  max-width: 92%;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-1);
+}
+.voice-transcript li.user {
+  background: var(--accent-soft);
+  border-color: color-mix(in oklab, var(--accent) 30%, var(--line));
+}
+.voice-transcript li b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.voice-transcript li span { font-size: 13.5px; line-height: 1.6; }
+
+.voice-transcript-actions {
+  opacity: 0;
+  transition: opacity .15s ease;
+}
+.voice-transcript li:hover .voice-transcript-actions,
+.voice-transcript li:focus-within .voice-transcript-actions { opacity: 1; }
+.voice-transcript li .voice-transcript-edit-btn,
+.voice-transcript li .voice-transcript-cmd-btn {
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+}
+.voice-transcript li .voice-transcript-edit-btn { border-color: var(--line-strong); color: var(--fg-2); background: var(--bg-1); }
+.voice-transcript li .voice-transcript-cmd-btn { border-color: var(--accent); color: var(--accent); background: transparent; }
+
+.voice-compose {
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+}
+.voice-compose input {
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+}
+.voice-compose input:focus { outline: none; border: none; }
+.voice-command-result { border-radius: var(--r-md); }
