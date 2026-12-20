@@ -256,3 +256,79 @@ html[data-aura-overlay="true"], html[data-aura-overlay="true"] body, html[data-a
   .topbar-right { margin-left: auto; }
   .workspace-layout.workspace-home .home-voice-shell, .workspace-layout.workspace-voice .home-voice-shell { height: 590px; }
 }
+
+/* ═══ v7.10 shell polish ═══════════════════════════════════════════════════
+   Readability fixes first: the 7–9px monospace micro-labels were below the
+   legibility floor (real screenshots show them as noise). Then the shell is
+   quieted — one accent, fewer glows, calmer nav — to match the panel surfaces. */
+
+.brand-copy b { font-size: 13px; letter-spacing: .16em; }
+.brand-copy small { font: 600 9.5px var(--font); letter-spacing: .12em; color: var(--fg-2); }
+.connection-indicator, .chip, .view-mode-label, .nav-heading, .nav-group-label,
+.nav-bottom b {
+  font: 600 10px var(--font);
+  letter-spacing: .1em;
+}
+.view-eyebrow { font: 600 10px var(--font); letter-spacing: .14em; }
+.nav-heading, .nav-group-label { color: var(--fg-3); }
+.safe-mode-banner b { font-size: 12px; }
+.safe-mode-banner p { font-size: 11.5px; }
+
+.shell { background: var(--bg-0); }
+.ambient-stars { opacity: .16; }
+.topbar {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: color-mix(in oklab, var(--bg-1) 88%, transparent);
+}
+.module-nav {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-1);
+}
+.nav-item { font-size: 12px; min-height: 38px; }
+.nav-item.active {
+  border-color: color-mix(in oklab, var(--accent) 25%, var(--line));
+  color: var(--fg-0);
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+.nav-icon { border: 1px solid var(--line); color: var(--fg-2); }
+.nav-item.active .nav-icon { border-color: var(--accent); color: var(--accent); background: transparent; }
+.nav-active-line { display: none; }
+
+/* view headings get a proper type scale */
+.view-heading h1 { font-size: clamp(20px, 2.2vw, 26px); letter-spacing: -.015em; }
+.view-heading p:last-child { font-size: 12px; }
+
+/* quiet the presence orb — keep the calm motion, drop the neon */
+.character-presence {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-1);
+}
+.presence-core { filter: drop-shadow(0 0 10px rgba(29, 208, 235, .3)); }
+
+/* generic card + button language shared by settings/approval/memory panels */
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-1);
+}
+.btn {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  padding: 8px 15px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg-1);
+  background: var(--bg-2);
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); color: var(--fg-0); }
+.btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg-0);
+}
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); color: var(--bg-0); }
+.btn.danger { border-color: color-mix(in oklab, var(--danger) 55%, var(--line)); }

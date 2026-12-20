@@ -184,17 +184,6 @@ export default function HomeDashboard({ transport, offline, health, safeMode, pr
       )}
 
       <div className="home-center-layout">
-        <svg className="home-connectors" viewBox="0 0 280 340" preserveAspectRatio="none" aria-hidden="true">
-          <path className="connector-cyan" d="M0 62H46Q58 62 58 74V150Q58 162 72 162H280" />
-          <path className="connector-green" d="M0 132H52Q68 132 68 145V158Q68 168 82 168H280" />
-          <path className="connector-rose" d="M0 202H52Q67 202 67 188V178Q67 168 83 168H280" />
-          <path className="connector-slate" d="M0 272H44Q57 272 57 256V190Q57 168 79 168H280" />
-          <circle cx="6" cy="62" r="3" className="connector-dot-cyan" />
-          <circle cx="6" cy="132" r="3" className="connector-dot-green" />
-          <circle cx="6" cy="202" r="3" className="connector-dot-rose" />
-          <circle cx="6" cy="272" r="3" className="connector-dot-slate" />
-          <circle cx="274" cy="168" r="3" className="connector-dot-main" />
-        </svg>
 
         <nav className="home-module-nav" aria-label="AURA modules">
           <span className="home-module-label">SYSTEM CORE</span>

@@ -338,6 +338,14 @@ not exercised here — the Rust host parses but is not compiled in this sandbox.
   সেলফটেস্ট ডায়াগনস্টিক (`::error::` অ্যানোটেশন) ও comtypes-ওয়ার্ম-আপ বাদ (প্রমাণ: বাদেও ১০/১০ পাস)।
   **চূড়ান্ত রিপোর্ট: FINAL_RELEASE_REPORT.md** — ল্যাপটপ-পরীক্ষার অপেক্ষায় §৩-এর ৮টি ধাপ।
 
+- **v7.10 — ডিজাইনের বাগ ও জ্যাম সংশোধন (২০ ডিসেম্বর ২০২৬):** স্ক্রিনশট-ভিত্তিক ডিজাইন অডিট —
+  (১) প্রতিটি transcript-বার্তার দুই বোতাম এখন hover/focus-এ আসে (সবচেয়ে বড় জ্যাম; DOM/a11y
+  অপরিবর্তিত), (২) সাজানো সংযোজক রেখা (connectors SVG) সরানো, (৩) "SYSTEM CORE" বোতাম-রংধনু
+  এখন শান্ত টুল-তালিকা, (৪) সব বুদবুদ/কার্ড এক ভাষায় — এক border, 14px radius, ইউজার-বুদবুদে
+  নরম accent, (৫) ৭–৯px মনো লেবেল পাঠযোগ্য ১০px+ স্কেলে, (৬) topbar/sidebar/presence-orb-এর
+  নিয়ন চকচক শান্ত, (৭) লাইট ও ডার্ক থিম এক ডিজাইন-ভাষায় (light.css উইন্ডোজ-স্ক্রিনশটের
+  ধোঁয়াটে রং বাদ)। Gates: vitest ১৩৩/১৩৩ · tsc · build।
+
 ## Limits of this environment (so nothing is oversold)
 
 - No Windows, no WebView2: the Tauri window cannot be run here. The React UI *is* runnable and
