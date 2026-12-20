@@ -71,6 +71,7 @@ class UiaBackend(Protocol):
     def describe(self, element: Any) -> Snapshot: ...
     def get_text(self, element: Any) -> str: ...
     def list_tabs(self, window_title: str) -> list[tuple[str, list[str]]]: ...  # (window, tab titles)
+    def search_elements(self, window_title: str, query: str) -> list[Any]: ...  # fuzzy candidates
 
 
 #: a control whose name or automation id matches this is treated as a password field
@@ -95,6 +96,32 @@ class Uia:
         if self.backend is None:
             raise ToolFailed("no UIA backend installed (needs Windows: pywinauto/comtypes)")
         return self.backend
+
+    def search(self, window: str, query: str) -> list[Snapshot]:
+        """v8.0 find_on_screen: which visible elements match these words? Read-only.
+
+        Every candidate carries its bounding rect — the plan can click it later
+        with click_at/click_element and verify with verify_screen (the golden
+        rule). Never guesses between ambiguous top-level windows: a query that
+        matches nothing returns [] so the caller can try OCR/vision instead.
+        """
+        b = self._require()
+        words = [w for w in re.split(r"\s+", (query or "").strip().casefold()) if len(w) >= 2]
+        if not words:
+            raise AuraError("find_on_screen query must contain a word of 2+ characters",
+                            code=Code.E_SCHEMA_INVALID)
+        try:
+            raw = b.search_elements(window, " ".join(words))
+        except Exception as exc:  # noqa: BLE001 — a search failure is honest data
+            raise ToolFailed(f"screen element search failed: {exc}") from exc
+        out: list[Snapshot] = []
+        for el in list(raw)[:20]:
+            try:
+                snap = b.describe(el)
+            except Exception:  # noqa: BLE001 — one bad node never kills the search
+                continue
+            out.append(snap)
+        return out
 
     def click(self, window: str, name: str, control_type: str | None = None) -> dict:
         b = self._require()
@@ -218,6 +245,25 @@ class WindowsUiaBackend:
                         automation_id=element.element_info.automation_id or "",
                         enabled=bool(element.is_enabled()),
                         rect=(r.left, r.top, r.right, r.bottom))
+
+    def search_elements(self, window_title: str, query: str):  # pragma: no cover
+        win = self._app(window_title)
+        words = [w for w in query.casefold().split() if len(w) >= 2]
+        try:
+            els = win.descendants()
+        except Exception as exc:
+            raise ToolFailed(f"element scan failed: {exc}") from exc
+        hits = []
+        for el in els[:400]:                       # bounded scan — never walk forever
+            try:
+                name = (el.window_text() or "").casefold()
+                auto = (el.element_info.automation_id or "").casefold()
+            except Exception:  # noqa: BLE001 — skip unreadable nodes
+                continue
+            hay = f"{name} {auto}"
+            if all(w in hay for w in words):
+                hits.append(el)
+        return hits
 
     def list_tabs(self, window_title: str) -> list[tuple[str, list[str]]]:  # pragma: no cover
         try:

@@ -1,3 +1,17 @@
+- 2026-12-18 — v8.0 পর্যায় ১ (Screen Intelligence + Windows Navigation, PR #48): 
+  **5 নতুন ভার্ব — মোট ৪৬ → ৫১**: `get_brightness` (R0) / `set_brightness` (R1) / `adjust_brightness` (R1) 
+  ফিক্সড-আর্গ PowerShell WMI + **read-back যাচাই** (OS না মানলে `verified:false` — সংখ্যা ফেরত, ইকো নয়; 
+  ডেস্কটপ মনিটরে WMI না থাকলে সৎ ব্যর্থতা)। `find_on_screen` (R2): UIA rect-অনুসন্ধান (bounded, 
+  ambiguous হলে আন্দাজ নয়) + vision fallback (লেবেলসহ, `ai_generated:true`)। `verify_screen` (R1): 
+  **golden rule-এর verify ধাপ** — expectation-এর শব্দ window title + OCR-এ আছে কি না deterministic 
+  যাচাই (`verified`/`matched`/`missing`, AI নেই)। সোনালি নিয়ম প্রতিটি plan-এ: `GOLDEN_RULE_WORKFLOW` 
+  (observe → execute → **verify** → honest report) `build_messages` sys-prompt-এ। স্থানীয় ইন্টেন্ট: 
+  "brightness ৭০ করো"/"উজ্জ্বলতা বাড়াও/কমাও"। ভয়েস ১৮ → **২১** (brightness trio, R0/R1 only) — সব পিন 
+  একসাথে (gen_contracts, voice.rs expected vec, live-relay toEqual, audit.sh, test_v74)। 
+  টেস্ট: `tests/test_v8_intelligence.py` ১৯টি। পুরোনো ভুল-কমিট করা `tests/work-v74/**` আর্টিফ্যাক্ট 
+  untrack + gitignore। গেট: pytest 370/8skip (1টি Playwright বাইনারি ছাড়া স্যান্ডবক্সে env-fail, CI-তে 
+  থাকে), audit 90/0/1, vitest 133/133, tsc 0, build ✓
+
 # AURA — build status
 
 Last updated: 2026-12-18 · every number below is reproducible with the commands shown.
