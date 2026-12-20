@@ -22,6 +22,7 @@
     },
     "verb": {
       "enum": [
+        "adjust_brightness",
         "adjust_volume",
         "capture_window",
         "click_at",
@@ -32,8 +33,10 @@
         "draft_message",
         "explain_screenshot",
         "fill_form",
+        "find_on_screen",
         "focus_window",
         "forget_memory",
+        "get_brightness",
         "get_latest_news",
         "get_system_status",
         "get_volume",
@@ -57,6 +60,7 @@
         "search_web",
         "send_message",
         "set_bluetooth_state",
+        "set_brightness",
         "set_mute",
         "set_value",
         "set_volume",
@@ -67,6 +71,7 @@
         "take_screenshot",
         "trash",
         "type_keys",
+        "verify_screen",
         "write_file"
       ]
     },
@@ -1394,6 +1399,126 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 10
+          }
+        }
+      }
+    },
+    "get_brightness": {
+      "verb": "get_brightness",
+      "riskClass": "R0",
+      "verdict": "ALLOW",
+      "requiresApproval": false,
+      "timeoutMs": 5000,
+      "idempotent": true,
+      "scope": "read",
+      "returns": "percent (verified read)",
+      "argsSpec": "—",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+      }
+    },
+    "set_brightness": {
+      "verb": "set_brightness",
+      "riskClass": "R1",
+      "verdict": "ALLOW",
+      "requiresApproval": false,
+      "timeoutMs": 10000,
+      "idempotent": false,
+      "scope": "local-reversible",
+      "returns": "requested + verified percent",
+      "argsSpec": "percent (0-100)",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "percent"
+        ],
+        "properties": {
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    "adjust_brightness": {
+      "verb": "adjust_brightness",
+      "riskClass": "R1",
+      "verdict": "ALLOW",
+      "requiresApproval": false,
+      "timeoutMs": 10000,
+      "idempotent": false,
+      "scope": "local-reversible",
+      "returns": "before + verified percent",
+      "argsSpec": "delta (±%)",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "delta"
+        ],
+        "properties": {
+          "delta": {
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    "find_on_screen": {
+      "verb": "find_on_screen",
+      "riskClass": "R2",
+      "verdict": "CONFIRM",
+      "requiresApproval": true,
+      "timeoutMs": 15000,
+      "idempotent": false,
+      "scope": "local-modify",
+      "returns": "candidates (name + rect + source)",
+      "argsSpec": "query, window?",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "window": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verify_screen": {
+      "verb": "verify_screen",
+      "riskClass": "R1",
+      "verdict": "ALLOW",
+      "requiresApproval": false,
+      "timeoutMs": 10000,
+      "idempotent": false,
+      "scope": "local-reversible",
+      "returns": "verified + matched/missing words",
+      "argsSpec": "expectation?, window?",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "expectation": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "window": {
+            "type": "string"
           }
         }
       }

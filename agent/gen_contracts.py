@@ -50,6 +50,11 @@ ARGS = {
         'query': {'type': 'string', 'minLength': 1, 'maxLength': 200,
                   'description': 'the memory to forget; only a single unambiguous match is forgotten'}}),
     'list_wifi_networks': dict(required=[], properties={}),
+    'get_brightness': dict(required=[], properties={}),
+    'set_brightness': dict(required=['percent'], properties={'percent': {'type': 'integer', 'minimum': 0, 'maximum': 100}}),
+    'adjust_brightness': dict(required=['delta'], properties={'delta': {'type': 'integer', 'minimum': -100, 'maximum': 100}}),
+    'find_on_screen': dict(required=['query'], properties={'query': {'type': 'string', 'minLength': 2, 'maxLength': 120}, 'window': {'type': 'string'}}),
+    'verify_screen': dict(required=[], properties={'expectation': {'type': 'string', 'maxLength': 200}, 'window': {'type': 'string'}}),
     'connect_wifi': dict(required=['ssid'], properties={
         'ssid': {'type': 'string', 'minLength': 1, 'maxLength': 32,
                  'description': 'a SAVED Windows Wi-Fi profile name; passwords are never accepted here'}}),
@@ -233,13 +238,22 @@ VOICE_TOOLS = [
     dict(name="list_wifi_networks",
          description="List the Wi-Fi networks Windows can see right now, with signal strength, plus the network currently connected (read-only).",
          parameters=dict(type="object", properties={})),
+    dict(name="get_brightness",
+         description="Read the display brightness percent (read-only; reports honestly when this PC has no software backlight).",
+         parameters=dict(type="object", properties={})),
+    dict(name="set_brightness",
+         description="Set the display brightness to a percentage 0-100, e.g. 'brightness 70 করো' → 70. Always verifies the real value afterwards.",
+         parameters=dict(type="object", properties=dict(percent=dict(type="integer", minimum=0, maximum=100)), required=["percent"])),
+    dict(name="adjust_brightness",
+         description="Raise or lower the display brightness by a relative step, e.g. 'উজ্জ্বলতা বাড়াও' → +20.",
+         parameters=dict(type="object", properties=dict(delta=dict(type="integer", minimum=-100, maximum=100, description="negative = dimmer, positive = brighter")), required=["delta"])),
 ]
 
 
 def voice_tools(m):
     """Validate the voice allow-list against the contract, then emit it.
 
-    A voice tool must exist in the contract and be R0/R1 — a CONFIRM/DENY verb
+    A voice tool must exist in the contract and be R0/R1 (21 pinned in v8.0 — a CONFIRM/DENY verb
     in the audio path would bypass the approval cards, so this fails loudly.
     """
     by = {t['verb']: t for t in m['tools']}

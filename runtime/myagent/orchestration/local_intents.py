@@ -161,6 +161,29 @@ _APP_ALIASES = {
 }
 
 
+_BRIGHT_WORDS = {"brightness", "ব্রাইটনেস", "ব্রাইটনেসটা", "brightnessটা", "উজ্জ্বলতা",
+                 "উজ্জ্বলতাটা", "আলো", "আলোটা", "backlight"}
+_BRIGHT_UP = {"বাড়াও", "বাড়া", "বাড়ান", "বাড়াতে", "increase", "up", "বাড়িয়ে", "জ্বালাও", "তীব্র"}
+_BRIGHT_DOWN = {"কমাও", "কমা", "কমান", "কমাতে", "decrease", "down", "কমিয়ে", "ম্লান"}
+
+
+def _brightness_intent(tokens: list[str]) -> Plan | None:
+    """"brightness ৭০ করো" → set; "উজ্জ্বলতা বাড়াও" → adjust. No model round-trip."""
+    if not _BRIGHT_WORDS & set(tokens):
+        return None
+    number = _number(tokens)
+    if number is not None and not (_BRIGHT_UP | _BRIGHT_DOWN) & set(tokens):
+        return _plan("set_brightness", {"percent": number},
+                     "local intent: set the display brightness")
+    if _BRIGHT_UP & set(tokens):
+        return _plan("adjust_brightness", {"delta": 20 if number is None else number},
+                     "local intent: raise the display brightness")
+    if _BRIGHT_DOWN & set(tokens):
+        return _plan("adjust_brightness", {"delta": -20 if number is None else -abs(number)},
+                     "local intent: lower the display brightness")
+    return _plan("get_brightness", {}, "local intent: read the display brightness")
+
+
 def _app_intent(tokens: list[str]) -> Plan | None:
     """"chrome খোলো" → open_app locally — offline, instant, no model round-trip."""
     names = {_APP_ALIASES[t] for t in tokens if t in _APP_ALIASES}
@@ -471,6 +494,9 @@ def local_plan(goal: str) -> Plan | None:
     app = _app_intent(tokens)
     if app is not None:
         return app
+    bright = _brightness_intent(tokens)
+    if bright is not None:
+        return bright
 
     # 2) pattern families — each demands its own explicit keyword + action word.
     # Google first: an explicit "search" request wins over the weather/song reading of

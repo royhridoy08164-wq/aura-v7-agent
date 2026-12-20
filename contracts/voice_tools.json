@@ -256,5 +256,48 @@
       "type": "object",
       "properties": {}
     }
+  },
+  {
+    "name": "get_brightness",
+    "description": "Read the display brightness percent (read-only; reports honestly when this PC has no software backlight).",
+    "parameters": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "set_brightness",
+    "description": "Set the display brightness to a percentage 0-100, e.g. 'brightness 70 করো' → 70. Always verifies the real value afterwards.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "percent"
+      ]
+    }
+  },
+  {
+    "name": "adjust_brightness",
+    "description": "Raise or lower the display brightness by a relative step, e.g. 'উজ্জ্বলতা বাড়াও' → +20.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "delta": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "negative = dimmer, positive = brighter"
+        }
+      },
+      "required": [
+        "delta"
+      ]
+    }
   }
 ]

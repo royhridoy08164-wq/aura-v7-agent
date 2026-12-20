@@ -2040,6 +2040,41 @@
       },
       "returns": "dict",
       "why": "R0 read-only: what did the user save about this? never invents"
+    },
+    {
+      "verb": "get_brightness",
+      "cls": "R0",
+      "args": "—",
+      "returns": "percent (verified read)",
+      "why": "WMI পড়া, read-back যাচাই; না পেলে সৎ ব্যর্থতা"
+    },
+    {
+      "verb": "set_brightness",
+      "cls": "R1",
+      "args": "percent (0-100)",
+      "returns": "requested + verified percent",
+      "why": "ফিক্সড PowerShell WMI, ইন্টারপোলেশন নেই, সেট-পরে-পড়ে-যাচাই"
+    },
+    {
+      "verb": "adjust_brightness",
+      "cls": "R1",
+      "args": "delta (±%)",
+      "returns": "before + verified percent",
+      "why": "আপেক্ষিক পরিবর্তন, read-back যাচাইসহ"
+    },
+    {
+      "verb": "find_on_screen",
+      "cls": "R2",
+      "args": "query, window?",
+      "returns": "candidates (name + rect + source)",
+      "why": "UIA rect আগে, vision fallback লেবেলসহ; observe-only"
+    },
+    {
+      "verb": "verify_screen",
+      "cls": "R1",
+      "args": "expectation?, window?",
+      "returns": "verified + matched/missing words",
+      "why": "Golden rule-এর verify ধাপ — deterministic, AI নেই"
     }
   ],
   "riskClasses": [
@@ -3546,5 +3581,6 @@
         }
       ]
     }
-  }
+  },
+  "notes": "v8.0 — 51 verbs. Brightness trio = fixed-argv PowerShell WMI with read-back verification; find_on_screen = UIA rect search + labelled vision fallback; verify_screen = deterministic golden-rule verification. run_shell stays R5=deny; R0/R1/R2/R4 classes unchanged."
 }

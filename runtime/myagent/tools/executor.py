@@ -281,6 +281,108 @@ def _adjust_volume(ex: Executor, a: dict) -> dict:
     return ctl.adjust_volume(int(a["delta"]))
 
 
+def _get_brightness(ex: Executor, a: dict) -> dict:
+    from .brightness import BrightnessControl
+    ctrl = getattr(ex, "brightness", None) or BrightnessControl()
+    return ctrl.get_brightness()
+
+
+def _set_brightness(ex: Executor, a: dict) -> dict:
+    from .brightness import BrightnessControl
+    ctrl = getattr(ex, "brightness", None) or BrightnessControl()
+    return ctrl.set_brightness(a["percent"])
+
+
+def _adjust_brightness(ex: Executor, a: dict) -> dict:
+    from .brightness import BrightnessControl
+    ctrl = getattr(ex, "brightness", None) or BrightnessControl()
+    return ctrl.adjust_brightness(a["delta"])
+
+
+def _find_on_screen(ex: Executor, a: dict) -> dict:
+    """v8.0 screen intelligence: WHERE is this thing on screen? Observe-only.
+
+    UIA first (exact bounding rects), then vision as a labelled fallback. The
+    result never claims success — it reports what was actually found so the
+    next step (click_element/click_at) can be verified with verify_screen."""
+    from ..perception.events import windows_foreground
+    import pathlib as pathlib_
+    query = (a.get("query") or "").strip()
+    if not 2 <= len(query) <= 120:
+        raise AuraError("find_on_screen query must be 2..120 characters", code=Code.E_SCHEMA_INVALID)
+    window = (a.get("window") or "").strip() or windows_foreground() or ""
+    candidates: list[dict] = []
+    if ex.uia is not None:
+        try:
+            for snap in ex.uia.search(window or query, query):
+                d = snap.to_dict()
+                d["source"] = "uia"
+                candidates.append(d)
+        except Exception as exc:  # noqa: BLE001 — fall through to vision honestly
+            candidates.append({"source": "uia-error", "detail": str(exc)[:160]})
+    if not any(c.get("source") == "uia" for c in candidates):
+        # vision fallback — labelled AI, coordinates are a hint, never trusted blindly
+        try:
+            from .screen import ScreenCapture
+            cap = ex.screen if ex.screen is not None else ScreenCapture()
+            shot = cap.take_screenshot()
+            png = pathlib_.Path(shot["path"]).read_bytes()
+            if ex.router is not None:
+                prompt = ("এই স্ক্রিনশটে «" + query + "» কোথায় আছে? শুধু একটি লাইনে x,y,w,h "
+                          "পিক্সেল দিয়ে বাউন্ডিং বক্স বলো; না পেলে 'not found' বলো। অনুমান কোরো না।")
+            desc = ex.router.describe_image(png, prompt) if ex.router else ""
+            if desc and "not found" not in desc.casefold():
+                candidates.append({"source": "vision", "ai_generated": True, "hint": desc[:200],
+                                   "window": window, "name": query, "rect": [0, 0, 0, 0]})
+        except Exception as exc:  # noqa: BLE001 — vision is a bonus, never the truth
+            candidates.append({"source": "vision-error", "detail": str(exc)[:160]})
+    found = any(c.get("source") in ("uia", "vision") for c in candidates)
+    return {"query": query, "window": window, "found": found,
+            "candidates": candidates[:8],
+            "note": "" if found else "পর্দায় «" + query + "» পাওয়া যায়নি — verify_screen দিয়ে পর্দা দেখো"}
+
+
+def _verify_screen(ex: Executor, a: dict) -> dict:
+    """v8.0 golden rule: never assume — look at the screen and say what IS there.
+
+    Deterministic: the expectation is checked word-by-word against real screen
+    text (window title + OCR). No AI, no guessing — 'verified' means the words
+    are actually on screen right now."""
+    import pathlib as pathlib_
+    from ..perception.capture import Frame
+    from ..perception.events import windows_foreground
+    from ..perception.ocr import ContextExtractor
+    from .screen import ScreenCapture
+    cap = ex.screen if ex.screen is not None else ScreenCapture()
+    shot = cap.take_screenshot()
+    window = (a.get("window") or "").strip() or windows_foreground() or ""
+    text_bits = [window]
+    ocr_note = ""
+    try:
+        raw = ContextExtractor().extract(Frame(png=pathlib_.Path(shot["path"]).read_bytes(),
+                                               dpi=96, window_title=window))
+        text_bits.append(raw.text or "")
+        ocr_note = raw.kind
+    except Exception as exc:  # noqa: BLE001 — OCR missing is honest data, not a crash
+        ocr_note = f"ocr unavailable: {str(exc)[:80]}"
+    haystack = " ".join(text_bits).casefold()
+    expectation = (a.get("expectation") or "").strip()
+    matched: list[str] = []
+    missing: list[str] = []
+    if expectation:
+        words = [w for w in expectation.casefold().split() if len(w) >= 2]
+        for w in words:
+            (matched if w in haystack else missing).append(w)
+    verified = bool(expectation) and not missing
+    return {"verified": verified, "expectation": expectation,
+            "matched": matched, "missing": missing,
+            "window": window, "path": shot["path"], "ocr": ocr_note,
+            "text_sample": " ".join(text_bits)[:400],
+            "note": ("✓ পর্দায় যা আশা করা হয়েছিল তা আছে" if verified else
+                     ("পর্দা দেখা হয়েছে — expectation দেওয়া হয়নি" if not expectation else
+                      f"✗ পর্দায় পাওয়া যায়নি: {', '.join(missing)}"))}
+
+
 def _system_doctor(ex: Executor, a: dict) -> dict:
     from .doctor import doctor_report
     return doctor_report(ex, getattr(ex, "router", None))
@@ -500,6 +602,11 @@ TOOLS: dict[str, Callable[[Executor, dict], dict]] = {
     "adjust_volume": _adjust_volume,
     "play_youtube": _play_youtube,
     "system_doctor": _system_doctor,
+    "get_brightness": _get_brightness,
+    "set_brightness": _set_brightness,
+    "adjust_brightness": _adjust_brightness,
+    "find_on_screen": _find_on_screen,
+    "verify_screen": _verify_screen,
     "list_browser_tabs": _list_browser_tabs,
     # v7.3 — live weather, screenshot, bounded screen recording (ADR-029).
     "get_weather": _get_weather,
