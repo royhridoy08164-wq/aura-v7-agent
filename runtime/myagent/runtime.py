@@ -350,6 +350,14 @@ class Runtime:
         if decision.verdict is not Verdict.ALLOW:
             raise AuraError(decision.reason or "tool refused on the voice path",
                             code=decision.code or Code.E_POLICY_DENY)
+        # v8.0 phase 4 — the voice guard: a locked audio path may read but never
+        # change the PC, and no runaway loop can spam state changes (burst cap).
+        from .security.voice_guard import VoiceGuard
+        guard = getattr(self, "voice_guard", None)
+        if guard is None:
+            guard = VoiceGuard(conn=self.store.conn)
+            self.voice_guard = guard
+        guard.check(verb, decision.risk_class or "")
         task = Task(uuid.uuid4().hex[:12])
         self.tasks[task.id] = task
         # walk the contract's state machine honestly — a voice tool call is a task too

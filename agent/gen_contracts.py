@@ -60,6 +60,11 @@ ARGS = {
     'resume_job': dict(required=['job_id'], properties={'job_id': {'type': 'string'}}),
     'navigate_tab': dict(required=['url'], properties={'url': {'type': 'string'}, 'tab': {'type': 'string'}}),
     'browser_history': dict(required=[], properties={'query': {'type': 'string', 'maxLength': 120}, 'limit': {'type': 'integer', 'minimum': 1, 'maximum': 50}}),
+    'list_directory': dict(required=['path'], properties={'path': {'type': 'string'}}),
+    'open_folder': dict(required=['path'], properties={'path': {'type': 'string'}}),
+    'reveal_file': dict(required=['path'], properties={'path': {'type': 'string'}}),
+    'open_file': dict(required=['path'], properties={'path': {'type': 'string'}}),
+    'set_voice_lock': dict(required=['enabled'], properties={'enabled': {'type': 'boolean'}}),
     'connect_wifi': dict(required=['ssid'], properties={
         'ssid': {'type': 'string', 'minLength': 1, 'maxLength': 32,
                  'description': 'a SAVED Windows Wi-Fi profile name; passwords are never accepted here'}}),

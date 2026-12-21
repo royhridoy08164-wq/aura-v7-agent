@@ -21,6 +21,18 @@ from dataclasses import dataclass
 from typing import Any
 
 
+def _plan_of(raw: Any) -> dict:
+    """A corrupt plan row is honest data, not a crash: read paths degrade to an
+    empty plan (the reliability rule the phase-4 suite pins)."""
+    if not raw:
+        return {}
+    try:
+        plan = json.loads(raw)
+        return plan if isinstance(plan, dict) else {}
+    except (TypeError, ValueError):
+        return {}
+
+
 @dataclass
 class JobLedger:
     conn: Any                     # sqlite3 connection (Store.conn in production)
@@ -46,7 +58,7 @@ class JobLedger:
         row = self.conn.execute("SELECT plan_json FROM tasks WHERE id=?", (task_id,)).fetchone()
         if not row or not row[0]:
             return
-        plan = json.loads(row[0])
+        plan = _plan_of(row[0])
         steps = plan.get("steps") or []
         if 0 <= index < len(steps):
             steps[index]["status"] = status
@@ -61,7 +73,7 @@ class JobLedger:
             "FROM tasks ORDER BY started_at DESC LIMIT ?", (max(1, min(50, int(limit))),)).fetchall()
         jobs = []
         for r in rows:
-            plan = json.loads(r[2]) if r[2] else {}
+            plan = _plan_of(r[2])
             steps = plan.get("steps") or []
             jobs.append({"job_id": r[0], "state": r[1],
                          "goal": " → ".join(s.get("verb", "?") for s in steps),
@@ -76,7 +88,7 @@ class JobLedger:
             "FROM tasks WHERE id=?", (job_id,)).fetchone()
         if row is None:
             return {"job_id": job_id, "found": False, "actions": [], "steps": []}
-        plan = json.loads(row[2]) if row[2] else {}
+        plan = _plan_of(row[2])
         actions = [{"verb": a[0], "verdict": a[1], "created_at": a[2]} for a in self.conn.execute(
             "SELECT verb, verdict, created_at FROM actions WHERE task_id=? ORDER BY id",
             (job_id,)).fetchall()]
@@ -94,7 +106,7 @@ class JobLedger:
         if row is None or not row[0]:
             return []
         out: list[tuple[int, dict]] = []
-        for i, s in enumerate(json.loads(row[0]).get("steps") or []):
+        for i, s in enumerate(_plan_of(row[0]).get("steps") or []):
             if s.get("status") in ("ok", "alternative_ok"):
                 continue
             if s.get("verdict") != "ALLOW":

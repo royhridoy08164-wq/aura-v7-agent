@@ -272,10 +272,10 @@ def test_job_intents_skip_the_model():
     assert plan is not None and plan.steps[0].verb == "list_jobs"
 
 
-def test_model_contract_is_56_verbs_with_honest_classes():
+def test_model_contract_is_61_verbs_with_honest_classes():
     model = json.loads((ROOT / "review_assets" / "AURA_v7_model.json").read_text(encoding="utf-8"))
     by = {t["verb"]: t for t in model["tools"]}
-    assert len(by) == 56
+    assert len(by) == 61
     assert by["list_jobs"]["cls"] == "R0" and by["get_job"]["cls"] == "R0"
     assert by["browser_history"]["cls"] == "R0"
     assert by["resume_job"]["cls"] == "R2" and by["navigate_tab"]["cls"] == "R2"

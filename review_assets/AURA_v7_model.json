@@ -2110,6 +2110,41 @@
       "args": "query?, limit?",
       "returns": "entries (url,title,visits)",
       "why": "Chrome/Edge/managed History থেকে শুধু পড়া; লক করা ফাইল কপি করে"
+    },
+    {
+      "verb": "list_directory",
+      "cls": "R0",
+      "args": "path",
+      "returns": "entries (name, is_dir, bytes)",
+      "why": "allow-root ভিত্তিক সীমিত তালিকা; সর্বোচ্চ ২০০"
+    },
+    {
+      "verb": "open_folder",
+      "cls": "R1",
+      "args": "path",
+      "returns": "path + shell_accepted",
+      "why": "explorer.exe ফিক্সড argv — ফোল্ডার খোলা, কিছু চালানো নয়"
+    },
+    {
+      "verb": "reveal_file",
+      "cls": "R1",
+      "args": "path",
+      "returns": "path + revealed",
+      "why": "explorer /select, — ফাইল সিলেক্ট করে দেখানো"
+    },
+    {
+      "verb": "open_file",
+      "cls": "R2",
+      "args": "path",
+      "returns": "path + opened (document)",
+      "why": "শুধু ডকুমেন্ট; exe/bat/ps1 সহ ২৭ ধরনের বিপজ্জনক সাফিক্স সবসময় নিষিদ্ধ"
+    },
+    {
+      "verb": "set_voice_lock",
+      "cls": "R2",
+      "args": "enabled",
+      "returns": "setting + enabled",
+      "why": "Security setting — অনুমতি-কার্ডসহ; লক করলে কণ্ঠ থেকে শুধু পড়া, পরিবর্তন নয়"
     }
   ],
   "riskClasses": [
@@ -3617,5 +3652,5 @@
       ]
     }
   },
-  "notes": "v8.0 phase 2 — 56 verbs. Job ledger (list/get/resume_job): every task leaves an account in the tasks table and survives restarts; resume runs only unfinished ALLOW steps (CONFIRM steps demand a fresh approval). navigate_tab/browser_history complete the browser workspace (new tab = open_url managed, search = search_web, YouTube = play_youtube). Failed steps get ONE alternative pass (alternatives.py) before honest failure. run_shell stays R5=deny."
+  "notes": "v8.0 phase 4 (final) — 61 verbs. File Explorer control closes the screenshot gap: list_directory/open_folder/reveal_file/open_file (documents only — executables ALWAYS refused; running code stays open_app's allow-list). set_voice_lock (R2) = the voice guard: locked audio path reads but never mutates + burst cap. run_shell stays R5=deny; R2/R4 approval unchanged."
 }

@@ -48,7 +48,8 @@ CONTRACTS = _find_contracts()
 
 MAX_PAYLOAD_BYTES = 64 * 1024
 VERB_RE = re.compile(r"^[a-z][a-z0-9_]{1,40}$")
-FILE_VERBS = frozenset({"read_file", "write_file", "trash"})
+FILE_VERBS = frozenset({"read_file", "write_file", "trash",
+                       "list_directory", "open_folder", "reveal_file", "open_file"})
 SIDE_EFFECTING = frozenset({"R2", "R3", "R4", "R5"})
 
 
