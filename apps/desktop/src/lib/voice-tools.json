@@ -299,5 +299,53 @@
         "delta"
       ]
     }
+  },
+  {
+    "name": "list_jobs",
+    "description": "Read the job ledger: every task AURA ran, its state and how many steps finished (read-only).",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      }
+    }
+  },
+  {
+    "name": "get_job",
+    "description": "Read one job's full account: its planned steps, their status, and the actions that ran (read-only).",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "description": "job id from list_jobs"
+        }
+      },
+      "required": [
+        "job_id"
+      ]
+    }
+  },
+  {
+    "name": "browser_history",
+    "description": "Read the browser's recent history (titles and URLs only, never cookies or logins), optionally filtered by a word.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "optional word to filter by"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      }
+    }
   }
 ]

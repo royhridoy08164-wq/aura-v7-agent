@@ -11,6 +11,8 @@ import { HomeChat, HomeNotes } from './features/dashboard/HomeChat'
 import UpdateOffer from './features/status/UpdateOffer'
 import ScreenHud from './features/screen/ScreenHud'
 import MemoryExplorer from './features/memory/MemoryExplorer'
+import MemoryGraph from './features/memory/MemoryGraph'
+import JobsPanel from './features/jobs/JobsPanel'
 import VoicePanel, { type VoicePresence } from './features/voice/VoicePanel'
 import CompanionOverlay from './features/voice/CompanionOverlay'
 import SettingsPanel from './features/settings/SettingsPanel'
@@ -41,7 +43,9 @@ const NAV: { id: HomeView; label: string; icon: string; group?: string }[] = [
   { id: 'home', label: 'আজকের অবস্থা', icon: '◈', group: 'WORKSPACE' },
   { id: 'assistant', label: 'কথা ও কাজ', icon: '✧' },
   { id: 'screen', label: 'স্ক্রিন কনটেক্সট', icon: '▧' },
+  { id: 'jobs', label: 'কাজের খতিয়ান', icon: '▤' },
   { id: 'memory', label: 'মেমোরি', icon: '◎', group: 'SYSTEM CORE' },
+  { id: 'graph', label: 'স্মৃতি-মানচিত্র', icon: '◌' },
   { id: 'skills', label: 'দক্ষতা', icon: '⌘' },
   { id: 'character', label: 'চরিত্র', icon: '◉' },
   { id: 'settings', label: 'সেটিংস', icon: '⚙' },
@@ -55,6 +59,8 @@ const VIEW_META: Record<HomeView, { eyebrow: string; title: string; description:
   skills: { eyebrow: 'SYSTEM CORE', title: 'দক্ষতা ও ক্ষমতা', description: 'বর্তমান capability আর reference-এর সঙ্গে parity gap—কোনো fake “সব প্রস্তুত” badge নয়।' },
   character: { eyebrow: 'PERSONALITY · STYLE ONLY', title: 'চরিত্র', description: 'AURA কীভাবে কথা বলবে তা বেছে নাও; নিরাপত্তা বা অনুমতি বদলায় না।' },
   settings: { eyebrow: 'CONTROL ROOM', title: 'সেটিংস', description: 'AI provider credential ডিভাইসে সুরক্ষিত রাখো এবং status দেখো।' },
+  graph: { eyebrow: 'MEMORY · LIVING NETWORK', title: 'স্মৃতি-মানচিত্র', description: 'সংরক্ষিত স্মৃতিগুলো একে অপরের সঙ্গে কীভাবে যুক্ত — ঘুরাও, খুঁজো, ক্লিক করে পড়ো।' },
+  jobs: { eyebrow: 'JOB LEDGER · EVERY JOB LEAVES AN ACCOUNT', title: 'কাজের খতিয়ান', description: 'প্রতিটি কাজের ধাপ, অবস্থা ও ফলাফল — এবং অসমাপ্ত কাজ ফিরে নেওয়ার বোতাম।' },
 }
 
 export default function App() {
@@ -238,6 +244,8 @@ function WorkspaceApp() {
                     <ScreenHud transport={transport} />
                   </div>}
                   {view === 'memory' && <MemoryExplorer transport={transport} />}
+                  {view === 'graph' && <MemoryGraph transport={transport} />}
+                  {view === 'jobs' && <JobsPanel transport={transport} />}
                   {view === 'skills' && <SkillsPanel health={health} />}
                   {view === 'character' && <CharacterPanel />}
                   {view === 'settings' && <SettingsPanel onPttShortcutChange={setPttShortcut} />}

@@ -252,13 +252,22 @@ VOICE_TOOLS = [
     dict(name="adjust_brightness",
          description="Raise or lower the display brightness by a relative step, e.g. 'উজ্জ্বলতা বাড়াও' → +20.",
          parameters=dict(type="object", properties=dict(delta=dict(type="integer", minimum=-100, maximum=100, description="negative = dimmer, positive = brighter")), required=["delta"])),
+    dict(name="list_jobs",
+         description="Read the job ledger: every task AURA ran, its state and how many steps finished (read-only).",
+         parameters=dict(type="object", properties=dict(limit=dict(type="integer", minimum=1, maximum=50)))),
+    dict(name="get_job",
+         description="Read one job's full account: its planned steps, their status, and the actions that ran (read-only).",
+         parameters=dict(type="object", properties=dict(job_id=dict(type="string", description="job id from list_jobs")), required=["job_id"])),
+    dict(name="browser_history",
+         description="Read the browser's recent history (titles and URLs only, never cookies or logins), optionally filtered by a word.",
+         parameters=dict(type="object", properties=dict(query=dict(type="string", description="optional word to filter by"), limit=dict(type="integer", minimum=1, maximum=50)))),
 ]
 
 
 def voice_tools(m):
     """Validate the voice allow-list against the contract, then emit it.
 
-    A voice tool must exist in the contract and be R0/R1 (21 pinned in v8.0 — a CONFIRM/DENY verb
+    A voice tool must exist in the contract and be R0/R1 (24 pinned in v8.0 — a CONFIRM/DENY verb
     in the audio path would bypass the approval cards, so this fails loudly.
     """
     by = {t['verb']: t for t in m['tools']}

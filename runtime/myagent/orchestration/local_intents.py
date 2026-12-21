@@ -167,6 +167,25 @@ _BRIGHT_UP = {"বাড়াও", "বাড়া", "বাড়ান", "�
 _BRIGHT_DOWN = {"কমাও", "কমা", "কমান", "কমাতে", "decrease", "down", "কমিয়ে", "ম্লান"}
 
 
+_RESUME_RE = re.compile(r"^(?:resume_job:|resume\s+job\s+)([A-Za-z0-9_-]{1,64})$")
+
+
+def _jobs_intent(goal: str, tokens: list[str]) -> Plan | None:
+    """"resume_job:<id>" / "resume job <id>" → resume; ledger questions → list_jobs.
+
+    The UI's Jobs panel sends the canonical `resume_job:<id>` form so resuming
+    a half-done job never needs the model — and never runs without the R2
+    approval card the policy asks for."""
+    m = _RESUME_RE.match((goal or "").strip().casefold())
+    if m:
+        return _plan("resume_job", {"job_id": m.group(1)}, "local intent: resume a half-done job")
+    tl = set(tokens)
+    if ({'কাজের', 'হিসাব'} & tl and ({'দেখাও', 'দেখ', 'হিসাব'} & tl)) or \
+            {'list_jobs', 'jobs'} & tl:
+        return _plan("list_jobs", {}, "local intent: the job ledger")
+    return None
+
+
 def _brightness_intent(tokens: list[str]) -> Plan | None:
     """"brightness ৭০ করো" → set; "উজ্জ্বলতা বাড়াও" → adjust. No model round-trip."""
     if not _BRIGHT_WORDS & set(tokens):
@@ -497,6 +516,9 @@ def local_plan(goal: str) -> Plan | None:
     bright = _brightness_intent(tokens)
     if bright is not None:
         return bright
+    jobs = _jobs_intent(goal, tokens)
+    if jobs is not None:
+        return jobs
 
     # 2) pattern families — each demands its own explicit keyword + action word.
     # Google first: an explicit "search" request wins over the weather/song reading of
