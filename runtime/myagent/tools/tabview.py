@@ -35,6 +35,7 @@ def _norm(value: str) -> str:
 
 class TabBackend(Protocol):
     def open(self, url: str) -> dict: ...
+    def navigate(self, tab_id: str, url: str) -> dict: ...
     def tabs(self) -> list[dict]: ...
     def read_text(self, tab_id: str) -> str: ...
     def close(self, tab_id: str) -> None: ...
@@ -104,6 +105,23 @@ class TabView:
             "chars": min(len(text), MAX_TEXT_CHARS),
             "truncated": len(text) > MAX_TEXT_CHARS,
         }
+
+    def navigate(self, ref: str, url: str) -> dict:
+        """v8.0 phase 2 — go to a URL in an existing managed tab (the address bar).
+
+        Same lookup rules as read_text ("current"/title substring/tab id). The
+        golden rule: the result reports the tab's real title/url after the jump,
+        so the caller can verify_screen/read_text — never just 'done'."""
+        from .apps import validate_web_url
+        back = self._require()
+        target = validate_web_url(url)
+        tabs = back.tabs()
+        if not tabs:
+            raise ToolFailed("কোনো Aura-ট্যাব খোলা নেই — আগে open_url (managed) দিয়ে একটি লিংক খুলুন।")
+        chosen = self._resolve(ref or "current", tabs)
+        out = dict(back.navigate(chosen, target))
+        out.setdefault("tab_id", chosen)
+        return out
 
     def _resolve(self, ref: str, tabs: list[dict]) -> str:
         """The same tab lookup read_text uses: id, title/url substring, or 'current'."""
@@ -194,6 +212,11 @@ class PlaywrightTabBackend:
                             except Exception:
                                 out.append({"tab_id": tid, "title": "", "url": ""})
                         done.put(("ok", out))
+                    elif fn == "navigate":
+                        page = pages[arg[0]]
+                        page.goto(arg[1], wait_until="domcontentloaded", timeout=45_000)
+                        done.put((("ok"), {"tab_id": arg[0], "navigated": True,
+                                           "title": page.title()[:120], "url": page.url}))
                     elif fn == "read":
                         page = pages[arg]
                         text = page.evaluate(
@@ -225,6 +248,9 @@ class PlaywrightTabBackend:
 
     def open(self, url: str) -> dict:
         return self._call("open", url)
+
+    def navigate(self, tab_id: str, url: str) -> dict:  # pragma: no cover - Windows
+        return self._call("navigate", (tab_id, url))
 
     def tabs(self) -> list[dict]:
         return self._call("tabs")

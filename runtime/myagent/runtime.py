@@ -444,9 +444,54 @@ class Runtime:
                                           risk_class=risk_class, error=exc.to_dict())
                 return None, exc.to_dict()
 
+    def _ledger(self):
+        from .orchestration.jobs import JobLedger
+        return JobLedger(conn=self.store.conn)
+
+    def _attempt_alternatives(self, task: Task, step, prior: dict | None) -> dict | None:
+        """v8.0 phase 2 — one honest detour per failed step (the master prompt's
+        "ব্যর্থ হলে বিকল্প পথ"). Each alternative step re-enters the policy engine;
+        a CONFIRM alternative is never auto-run (the trace says so and the step
+        fails honestly). A click-after-search chain clicks only a rect the search
+        actually returned."""
+        from .orchestration.alternatives import alternatives_for, resolve_chain
+        for chain in alternatives_for(step.verb, step.args):
+            prior_r: dict | None = prior
+            pieces: list[dict] = []
+            chain_ok = True
+            for alt in chain:
+                resolved = resolve_chain([alt], prior_r)
+                if not resolved:
+                    chain_ok = False
+                    break
+                av, aa = resolved[0]
+                dec = self.engine.decide(av, aa)
+                if dec.verdict is not Verdict.ALLOW:
+                    self.store.trace(task.id, 4, "alternative_needs_approval",
+                                     {"from": step.verb, "verb": av})
+                    chain_ok = False
+                    break
+                aev, aerr = self._run_with_recovery(task, av, aa, risk_class=dec.risk_class)
+                if aerr is not None:
+                    chain_ok = False
+                    break
+                item, verdict = self._verified_evidence(aev)
+                pieces.append(item)
+                prior_r = aev.to_dict()
+                if not verdict.ok:
+                    chain_ok = False
+                    break
+            if chain_ok and pieces:
+                self.store.trace(task.id, 4, "alternative_used",
+                                 {"from": step.verb, "chain": [q["verb"] for q in pieces]})
+                return {"alternative_of": step.verb, "steps": pieces, "ok": True}
+        return None
+
     def _execute(self, task: Task, plan: PlanResult) -> dict:
         task.to(State.EXECUTING)
         results: list[dict] = []
+        plan_dict = plan.to_dict()
+        self._ledger().upsert(task.id, state="executing", plan=plan_dict, started_at=time.time())
         for i, step in enumerate(plan.steps):
             if step.decision.verdict is not Verdict.ALLOW:
                 continue
@@ -458,23 +503,40 @@ class Runtime:
             ev, err = self._run_with_recovery(task, step.verb, step.args,
                                               risk_class=step.decision.risk_class)
             if err is not None:
+                alt = self._attempt_alternatives(task, step, {"verb": step.verb, **err})
+                if alt is not None:
+                    self._ledger().mark_step(task.id, i, "alternative_ok")
+                    results.append(alt)
+                    continue
                 task.to(State.FAILED); task.error_code = err["code"]
                 self.store.trace(task.id, 4, "tool_failed", {"verb": step.verb, **err})
+                self._ledger().upsert(task.id, state="failed", ended_at=time.time(),
+                                      error_code=err["code"])
                 return {"task_id": task.id, "state": task.state.value, "results": results,
                         "error": err}
             verified, verdict = self._verified_evidence(ev)
-            results.append(verified)
             if not verdict.ok:
+                alt = self._attempt_alternatives(task, step, verified)
+                if alt is not None:
+                    self._ledger().mark_step(task.id, i, "alternative_ok")
+                    results.append(alt)
+                    continue
+                results.append(verified)
                 task.to(State.FAILED); task.error_code = Code.E_VERIFY_FAILED.value
                 self.store.trace(task.id, 5, "verification_uncertain",
                                  {"verb": step.verb, "reason": verdict.reason})
+                self._ledger().upsert(task.id, state="failed", ended_at=time.time(),
+                                      error_code=Code.E_VERIFY_FAILED.value)
                 return {"task_id": task.id, "state": task.state.value, "results": results,
                         "error": {"code": Code.E_VERIFY_FAILED.value, "message": verdict.reason}}
+            results.append(verified)
+            self._ledger().mark_step(task.id, i, "ok")
             self.audit.record(task_id=task.id, verb=step.verb, args=step.args,
                               risk_class=step.decision.risk_class, verdict="ALLOW",
                               result=ev.data, ms=ev.ms)
         task.to(State.VERIFYING)
         task.to(State.COMPLETED)
+        self._ledger().upsert(task.id, state="completed", ended_at=time.time())
         self.store.trace(task.id, 5, "completed", {"steps": len(results)})
         return {"task_id": task.id, "state": task.state.value, "results": results}
 

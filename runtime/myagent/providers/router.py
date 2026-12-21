@@ -492,7 +492,7 @@ GOLDEN_RULE_WORKFLOW = (
     "4) VERIFY after every screen action: verify_screen with an expectation that proves the result "
     "(a click that should work is NOT success until the screen confirms it). "
     "5) Report honestly: success with the verified evidence, or failure with what the screen showed "
-    "and one concrete alternative (settings URI, keyboard path, another app). "
+    "and one concrete alternative (settings URI, keyboard path, another app). ""For multi-step work: split the instruction into ordered steps, verify each step before the next; when a step fails, one alternative path is tried automatically and the report says which path actually worked. Long jobs leave an account in the job ledger (list_jobs/get_job) and resume_job continues only the steps that never finished. "
     "Dangerous steps (delete, install, security settings) wait for the approval card before running."
 )
 

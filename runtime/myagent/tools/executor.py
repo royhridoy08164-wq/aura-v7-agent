@@ -281,6 +281,112 @@ def _adjust_volume(ex: Executor, a: dict) -> dict:
     return ctl.adjust_volume(int(a["delta"]))
 
 
+def _ledger_of(ex: Executor):
+    """The job ledger: the runtime's own store when wired, else AURA_HOME's db."""
+    led = getattr(ex, "jobs", None)
+    if led is not None:
+        return led
+    import os as _os
+    import pathlib as _pathlib
+    from ..orchestration.jobs import JobLedger
+    from ..storage.db import Store
+    data_dir = _pathlib.Path(_os.environ.get("AURA_HOME", _pathlib.Path.home() / ".aura"))
+    led = JobLedger(conn=Store(data_dir / "aura.db").conn)
+    setattr(ex, "jobs", led)
+    return led
+
+
+def _list_jobs(ex: Executor, a: dict) -> dict:
+    return _ledger_of(ex).list_jobs(limit=a.get("limit", 10))
+
+
+def _get_job(ex: Executor, a: dict) -> dict:
+    return _ledger_of(ex).get_job(a["job_id"])
+
+
+def _resume_job(ex: Executor, a: dict) -> dict:
+    """v8.0 phase 2 — pick a half-done job back up: only the steps that never
+    finished, never a completed one (recovery.py's rule), each re-checked by the
+    policy engine through execute() and verified like any other action.
+
+    A failed step gets ONE alternative pass (the same alternatives_for table the
+    runtime uses) before the resume stops honestly at that step."""
+    from ..orchestration.alternatives import alternatives_for, resolve_chain
+    from ..orchestration.verifier import Verifier
+    led = _ledger_of(ex)
+    job_id = a["job_id"]
+    job = led.get_job(job_id)
+    if not job.get("found"):
+        raise ToolFailed(f"job {job_id} পাওয়া যায়নি — list_jobs দিয়ে আইডি দেখুন")
+    remaining = led.remaining_steps(job_id)
+    verifier = Verifier()
+    resumed: list[dict] = []
+    stopped: dict | None = None
+    for idx, st in remaining:
+        verb, args = st.get("verb", ""), dict(st.get("args") or {})
+        verdict = None
+        try:
+            result = ex.execute(verb, args).to_dict()
+        except AuraError as exc:
+            result = {"verb": verb, "ok": False, "data": {}, "ms": 0, "verified": False,
+                      "error": {"code": exc.code.value, "message": str(exc)[:160]}}
+        if result.get("ok") is True:
+            verdict = verifier.verify(result)
+        status = "ok" if (verdict is not None and verdict.ok) else "failed"
+        alt_note = ""
+        if status == "failed":
+            done = False
+            for chain in alternatives_for(verb, args):
+                prior: dict | None = result
+                pieces: list[dict] = []
+                chain_ok = True
+                for step in chain:
+                    resolved = resolve_chain([step], prior)
+                    if not resolved:
+                        chain_ok = False
+                        break
+                    av, aa = resolved[0]
+                    try:
+                        prior = ex.execute(av, aa).to_dict()
+                    except AuraError:
+                        chain_ok = False
+                        break
+                    v2 = verifier.verify(prior)
+                    pieces.append({"verb": av, "ok": bool(v2.ok)})
+                    if not v2.ok:
+                        chain_ok = False
+                        break
+                if chain_ok and pieces:
+                    status = "alternative_ok"
+                    alt_note = "+".join(p["verb"] for p in pieces)
+                    done = True
+                    break
+            if not done and result.get("error", {}).get("code") == Code.E_POLICY_DENY.value:
+                alt_note = "alternative needs approval — not auto-run"
+        led.mark_step(job_id, idx, status)
+        resumed.append({"index": idx, "verb": verb, "status": status,
+                        **({"alternative": alt_note} if alt_note else {})})
+        if status == "failed":
+            stopped = {"index": idx, "verb": verb}
+            break
+    completed = stopped is None and not any(r["status"] == "failed" for r in resumed)
+    return {"job_id": job_id, "found": True, "resumed": resumed,
+            "completed": completed, "stopped_at": stopped}
+
+
+def _navigate_tab(ex: Executor, a: dict) -> dict:
+    from .tabview import TabView
+    tv = ex.tabview if ex.tabview is not None else TabView()
+    setattr(ex, "tabview", tv)
+    return tv.navigate(a.get("tab") or "current", a["url"])
+
+
+def _browser_history(ex: Executor, a: dict) -> dict:
+    from .history import BrowserHistory
+    hist = getattr(ex, "history", None) or BrowserHistory()
+    return hist.read(query=a.get("query", ""), limit=a.get("limit", 10))
+
+
 def _get_brightness(ex: Executor, a: dict) -> dict:
     from .brightness import BrightnessControl
     ctrl = getattr(ex, "brightness", None) or BrightnessControl()
@@ -607,6 +713,11 @@ TOOLS: dict[str, Callable[[Executor, dict], dict]] = {
     "adjust_brightness": _adjust_brightness,
     "find_on_screen": _find_on_screen,
     "verify_screen": _verify_screen,
+    "list_jobs": _list_jobs,
+    "get_job": _get_job,
+    "resume_job": _resume_job,
+    "navigate_tab": _navigate_tab,
+    "browser_history": _browser_history,
     "list_browser_tabs": _list_browser_tabs,
     # v7.3 — live weather, screenshot, bounded screen recording (ADR-029).
     "get_weather": _get_weather,

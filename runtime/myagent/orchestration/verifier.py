@@ -38,6 +38,20 @@ _REQUIRED: dict[str, tuple[str, ...]] = {
     "draft_message": ("draft_id", "channel", "target", "body_bytes", "sha256"),
     "send_message": ("message_id", "channel", "to", "sha256", "bytes"),
     "set_volume": ("level", "requested", "changed"),
+    # v8.0 phase 1 — brightness trio + screen intelligence
+    "get_brightness": ("percent",),
+    "set_brightness": ("requested", "percent", "verified"),
+    "adjust_brightness": ("before", "requested", "percent", "delta"),
+    # "window"/"expectation" may legitimately be empty (any window / no expectation)
+    # so their types are checked in _valid, not with the non-empty rule.
+    "find_on_screen": ("query", "found", "candidates"),
+    "verify_screen": ("verified", "matched", "missing"),
+    # v8.0 phase 2 — job ledger + browser workspace
+    "list_jobs": ("jobs", "count"),
+    "get_job": ("job_id", "found", "steps", "actions"),
+    "resume_job": ("job_id", "resumed", "completed"),
+    "navigate_tab": ("tab_id", "url", "navigated"),
+    "browser_history": ("entries", "count", "sources"),
     # Phase 3 — window + keyboard/mouse: each verb's proof that the OS actually did it
     "focus_window": ("window", "focused"),
     "close_window": ("window", "closed"),
@@ -137,6 +151,36 @@ def _valid(result: Mapping, verb: str, data: Mapping) -> bool:
     if verb == "read_page":
         return isinstance(data["truncated"], bool) and isinstance(data["text"], str)
     # v7.1 — light type checks on the new evidence shapes
+    # v8.0 — the read-back-verifying shapes
+    if verb == "get_brightness":
+        return isinstance(data.get("percent"), int) and 0 <= data["percent"] <= 100
+    if verb == "set_brightness":
+        return (isinstance(data.get("requested"), int) and isinstance(data.get("percent"), int)
+                and isinstance(data.get("verified"), bool))
+    if verb == "adjust_brightness":
+        return (isinstance(data.get("before"), int) and isinstance(data.get("percent"), int)
+                and isinstance(data.get("delta"), int) and isinstance(data.get("verified"), bool))
+    if verb == "find_on_screen":
+        return (isinstance(data.get("found"), bool) and isinstance(data.get("candidates"), list)
+                and _nonempty_string(data, "query"))
+    if verb == "verify_screen":
+        return (isinstance(data.get("verified"), bool)
+                and isinstance(data.get("matched"), list) and isinstance(data.get("missing"), list))
+    if verb == "list_jobs":
+        return isinstance(data.get("jobs"), list) and isinstance(data.get("count"), int)
+    if verb == "get_job":
+        return (_nonempty_string(data, "job_id") and isinstance(data.get("found"), bool)
+                and isinstance(data.get("steps"), list) and isinstance(data.get("actions"), list))
+    if verb == "resume_job":
+        return (_nonempty_string(data, "job_id") and isinstance(data.get("resumed"), list)
+                and isinstance(data.get("completed"), bool))
+    if verb == "navigate_tab":
+        url = data.get("url")
+        return (isinstance(url, str) and url.startswith(("http://", "https://"))
+                and data.get("navigated") is True)
+    if verb == "browser_history":
+        return (isinstance(data.get("entries"), list) and isinstance(data.get("count"), int)
+                and isinstance(data.get("sources"), list))
     if verb == "get_volume":
         return (isinstance(data.get("level"), int) and 0 <= data["level"] <= 100
                 and isinstance(data.get("muted"), bool))

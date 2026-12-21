@@ -2075,6 +2075,41 @@
       "args": "expectation?, window?",
       "returns": "verified + matched/missing words",
       "why": "Golden rule-এর verify ধাপ — deterministic, AI নেই"
+    },
+    {
+      "verb": "list_jobs",
+      "cls": "R0",
+      "args": "limit?",
+      "returns": "jobs (goal, state, done/steps)",
+      "why": "কাজের খতিয়ান পড়া — tasks টেবিল থেকে, রিস্টার্টেও থাকে"
+    },
+    {
+      "verb": "get_job",
+      "cls": "R0",
+      "args": "job_id",
+      "returns": "steps + actions + state",
+      "why": "একটি কাজের পূর্ণ হিসাব"
+    },
+    {
+      "verb": "resume_job",
+      "cls": "R2",
+      "args": "job_id",
+      "returns": "resumed steps + completed",
+      "why": "অসমাপ্ত ধাপগুলোই কেবল চালায় (সম্পন্ন কখনো নয়), প্রতিটি policy+verify হয়"
+    },
+    {
+      "verb": "navigate_tab",
+      "cls": "R2",
+      "args": "url, tab?",
+      "returns": "tab_id + url/title after jump",
+      "why": "ম্যানেজড ট্যাবে ঠিকানা-বারে যাওয়া; ব্যর্থ হলে open_url বিকল্প"
+    },
+    {
+      "verb": "browser_history",
+      "cls": "R0",
+      "args": "query?, limit?",
+      "returns": "entries (url,title,visits)",
+      "why": "Chrome/Edge/managed History থেকে শুধু পড়া; লক করা ফাইল কপি করে"
     }
   ],
   "riskClasses": [
@@ -3582,5 +3617,5 @@
       ]
     }
   },
-  "notes": "v8.0 — 51 verbs. Brightness trio = fixed-argv PowerShell WMI with read-back verification; find_on_screen = UIA rect search + labelled vision fallback; verify_screen = deterministic golden-rule verification. run_shell stays R5=deny; R0/R1/R2/R4 classes unchanged."
+  "notes": "v8.0 phase 2 — 56 verbs. Job ledger (list/get/resume_job): every task leaves an account in the tasks table and survives restarts; resume runs only unfinished ALLOW steps (CONFIRM steps demand a fresh approval). navigate_tab/browser_history complete the browser workspace (new tab = open_url managed, search = search_web, YouTube = play_youtube). Failed steps get ONE alternative pass (alternatives.py) before honest failure. run_shell stays R5=deny."
 }
