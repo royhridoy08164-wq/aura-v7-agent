@@ -1,0 +1,48 @@
+/* v8.0 phase 3 — the memory map. Same token language as memory.css; the graph
+   is calm: thin edges, soft hubs, one accent per kind. */
+.memory-graph { padding: var(--s4); }
+.mg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+.mg-eyebrow { margin: 0; color: var(--accent); font: 10px var(--mono); letter-spacing: .14em; }
+.mg-head h2 { margin: var(--s1) 0 0; color: var(--fg-0); font-size: 15px; }
+.mg-sub { margin: var(--s1) 0 0; max-width: 680px; color: var(--fg-3); font-size: 11px; }
+.mg-tools { display: flex; gap: var(--s2); align-items: center; }
+.mg-tools input { min-width: 160px; background: var(--bg-0); border: 1px solid var(--line-strong); color: var(--fg-0); border-radius: var(--r-sm); padding: var(--s2) var(--s3); font-size: 11px; }
+.mg-tools button { border: 1px solid var(--line-strong); border-radius: var(--r-sm); width: 28px; height: 28px; color: var(--fg-1); font-size: 12px; }
+.mg-tools button:hover { border-color: var(--accent); color: var(--accent); }
+.mg-error { color: var(--danger); font-size: 11px; }
+.mg-empty { color: var(--fg-3); font-size: 11px; padding: var(--s4); border: 1px dashed var(--line-strong); border-radius: var(--r-md); }
+.mg-body { display: grid; grid-template-columns: 1fr minmax(200px, 280px); gap: var(--s3); align-items: start; }
+@media (max-width: 900px) { .mg-body { grid-template-columns: 1fr; } }
+.mg-canvas { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-md); background:
+  radial-gradient(circle at 50% 42%, color-mix(in oklab, var(--accent) 5%, transparent), transparent 62%), var(--bg-1); }
+.mg-edge { stroke: color-mix(in oklab, var(--fg-2) 30%, transparent); stroke-width: 1; }
+.mg-edge.strong { stroke: color-mix(in oklab, var(--accent) 45%, transparent); stroke-width: 1.2; }
+.mg-hub circle { fill: var(--bg-2); stroke: var(--line-strong); stroke-width: 1; }
+.mg-hub text { fill: var(--fg-3); font: 9px var(--mono); text-anchor: middle; }
+.mg-node { cursor: pointer; }
+.mg-node circle { stroke: var(--bg-1); stroke-width: 1.5; }
+.mg-node.kind-fact circle { fill: var(--accent); }
+.mg-node.kind-preference circle { fill: var(--warn); }
+.mg-node.kind-project circle { fill: var(--ok); }
+.mg-node.kind-other circle { fill: var(--fg-2); }
+.mg-node.dim { opacity: .35; }
+.mg-node.match circle { stroke: var(--fg-0); }
+.mg-node.selected circle { stroke: var(--fg-0); stroke-width: 2; }
+.mg-side { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-1); }
+.mg-side h3 { margin: 0; color: var(--fg-0); font-size: 12px; }
+.mg-hint { margin: 0; color: var(--fg-3); font-size: 11px; }
+.mg-card { padding: var(--s3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-2); }
+.mg-card-kind { margin: 0; color: var(--accent); font: 10px var(--mono); }
+.mg-card-text { margin: var(--s2) 0; color: var(--fg-1); font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mg-card-meta { margin: 0; color: var(--fg-3); font-size: 10px; }
+.mg-legend { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--s1); }
+.mg-legend-item { display: flex; align-items: center; gap: var(--s2); color: var(--fg-2); font-size: 11px; }
+.mg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.mg-legend-item.kind-fact .mg-dot { background: var(--accent); }
+.mg-legend-item.kind-preference .mg-dot { background: var(--warn); }
+.mg-legend-item.kind-project .mg-dot { background: var(--ok); }
+.mg-legend-item.kind-other .mg-dot { background: var(--fg-2); }
+.mg-count { margin-left: auto; color: var(--fg-3); font: 10px var(--mono); }
+.mg-stats { margin: var(--s2) 0 0; color: var(--fg-3); font: 10px var(--mono); }
+.mg-refresh { align-self: flex-start; border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: var(--s2) var(--s3); font-size: 11px; color: var(--fg-1); }
+.mg-refresh:hover { border-color: var(--accent); color: var(--accent); }

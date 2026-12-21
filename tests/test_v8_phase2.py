@@ -261,6 +261,17 @@ def test_navigate_and_history_handlers_wire_through(tmp_path):
 
 # ------------------------------------------------------- contracts + prompt
 
+def test_job_intents_skip_the_model():
+    from myagent.orchestration.local_intents import local_plan
+    plan = local_plan("resume_job:job-1")
+    assert plan is not None and plan.steps[0].verb == "resume_job"
+    assert plan.steps[0].args == {"job_id": "job-1"}
+    plan = local_plan("resume job task-2")
+    assert plan is not None and plan.steps[0].args == {"job_id": "task-2"}
+    plan = local_plan("কাজের হিসাব দেখাও")
+    assert plan is not None and plan.steps[0].verb == "list_jobs"
+
+
 def test_model_contract_is_56_verbs_with_honest_classes():
     model = json.loads((ROOT / "review_assets" / "AURA_v7_model.json").read_text(encoding="utf-8"))
     by = {t["verb"]: t for t in model["tools"]}

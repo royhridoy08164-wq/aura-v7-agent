@@ -251,12 +251,13 @@ def test_model_contract_is_56_verbs_with_honest_classes():
     assert by["run_shell"]["cls"] == "R5"                             # deny invariant untouched
 
 
-def test_voice_lock_is_exactly_21_r0_r1_tools_including_brightness():
+def test_voice_lock_is_exactly_24_r0_r1_tools_including_brightness_and_jobs():
     voice = json.loads((ROOT / "contracts" / "voice_tools.json")
                        .read_text(encoding="utf-8"))
     names = [t["name"] for t in voice]
-    assert len(names) == 21 and len(set(names)) == 21
-    assert names[-3:] == ["get_brightness", "set_brightness", "adjust_brightness"]
+    assert len(names) == 24 and len(set(names)) == 24
+    assert names[-3:] == ["list_jobs", "get_job", "browser_history"]
+    assert ["get_brightness", "set_brightness", "adjust_brightness"] == names[18:21]
     model = json.loads((ROOT / "review_assets" / "AURA_v7_model.json").read_text(encoding="utf-8"))
     by = {t["verb"]: t for t in model["tools"]}
     for name in names:

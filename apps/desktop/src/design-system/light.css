@@ -426,3 +426,18 @@
   color: var(--bg-0);
   border-color: var(--accent);
 }
+
+/* v8.0 — jobs + memory map stay legible on the light canvas */
+:root[data-theme='light'] .jobs-detail,
+:root[data-theme='light'] .mg-side { background: #ffffffcc; }
+:root[data-theme='light'] .jobs-row { background: #f6f9fc; }
+:root[data-theme='light'] .jobs-row:hover,
+:root[data-theme='light'] .jobs-row.active { background: #eaf2fb; }
+:root[data-theme='light'] .mg-canvas {
+  background: radial-gradient(circle at 50% 42%, rgba(47, 128, 237, .07), transparent 62%), #fbfdff;
+}
+:root[data-theme='light'] .mg-hub circle { fill: #eef3f9; }
+:root[data-theme='light'] .mg-node circle { stroke: #ffffff; }
+:root[data-theme='light'] .mg-card { background: #f6f9fc; }
+:root[data-theme='light'] .jobs-chip.good { color: #178a52; border-color: #178a5255; }
+:root[data-theme='light'] .jobs-chip.bad { color: #c0362c; border-color: #c0362c55; }

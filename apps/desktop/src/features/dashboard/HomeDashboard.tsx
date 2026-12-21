@@ -4,7 +4,7 @@ import type { VoicePresence } from '../voice/VoicePanel'
 import Dashboard from './Dashboard'
 import './home-dashboard.css'
 
-export type HomeView = 'home' | 'assistant' | 'screen' | 'memory' | 'skills' | 'character' | 'settings'
+export type HomeView = 'home' | 'assistant' | 'screen' | 'memory' | 'graph' | 'jobs' | 'skills' | 'character' | 'settings'
 
 interface HealthSnapshot {
   alive: boolean
