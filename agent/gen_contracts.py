@@ -55,6 +55,11 @@ ARGS = {
     'adjust_brightness': dict(required=['delta'], properties={'delta': {'type': 'integer', 'minimum': -100, 'maximum': 100}}),
     'find_on_screen': dict(required=['query'], properties={'query': {'type': 'string', 'minLength': 2, 'maxLength': 120}, 'window': {'type': 'string'}}),
     'verify_screen': dict(required=[], properties={'expectation': {'type': 'string', 'maxLength': 200}, 'window': {'type': 'string'}}),
+    'list_jobs': dict(required=[], properties={'limit': {'type': 'integer', 'minimum': 1, 'maximum': 50}}),
+    'get_job': dict(required=['job_id'], properties={'job_id': {'type': 'string'}}),
+    'resume_job': dict(required=['job_id'], properties={'job_id': {'type': 'string'}}),
+    'navigate_tab': dict(required=['url'], properties={'url': {'type': 'string'}, 'tab': {'type': 'string'}}),
+    'browser_history': dict(required=[], properties={'query': {'type': 'string', 'maxLength': 120}, 'limit': {'type': 'integer', 'minimum': 1, 'maximum': 50}}),
     'connect_wifi': dict(required=['ssid'], properties={
         'ssid': {'type': 'string', 'minLength': 1, 'maxLength': 32,
                  'description': 'a SAVED Windows Wi-Fi profile name; passwords are never accepted here'}}),

@@ -24,6 +24,7 @@
       "enum": [
         "adjust_brightness",
         "adjust_volume",
+        "browser_history",
         "capture_window",
         "click_at",
         "click_element",
@@ -37,14 +38,17 @@
         "focus_window",
         "forget_memory",
         "get_brightness",
+        "get_job",
         "get_latest_news",
         "get_system_status",
         "get_volume",
         "get_weather",
         "list_browser_tabs",
+        "list_jobs",
         "list_wifi_networks",
         "media_control",
         "move_window",
+        "navigate_tab",
         "open_app",
         "open_url",
         "open_windows_settings",
@@ -54,6 +58,7 @@
         "recall_memory",
         "record_screen",
         "remember_memory",
+        "resume_job",
         "run_shell",
         "scroll",
         "search_contact",
@@ -1519,6 +1524,128 @@
           },
           "window": {
             "type": "string"
+          }
+        }
+      }
+    },
+    "list_jobs": {
+      "verb": "list_jobs",
+      "riskClass": "R0",
+      "verdict": "ALLOW",
+      "requiresApproval": false,
+      "timeoutMs": 5000,
+      "idempotent": true,
+      "scope": "read",
+      "returns": "jobs (goal, state, done/steps)",
+      "argsSpec": "limit?",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      }
+    },
+    "get_job": {
+      "verb": "get_job",
+      "riskClass": "R0",
+      "verdict": "ALLOW",
+      "requiresApproval": false,
+      "timeoutMs": 5000,
+      "idempotent": true,
+      "scope": "read",
+      "returns": "steps + actions + state",
+      "argsSpec": "job_id",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ],
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "resume_job": {
+      "verb": "resume_job",
+      "riskClass": "R2",
+      "verdict": "CONFIRM",
+      "requiresApproval": true,
+      "timeoutMs": 15000,
+      "idempotent": false,
+      "scope": "local-modify",
+      "returns": "resumed steps + completed",
+      "argsSpec": "job_id",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ],
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "navigate_tab": {
+      "verb": "navigate_tab",
+      "riskClass": "R2",
+      "verdict": "CONFIRM",
+      "requiresApproval": true,
+      "timeoutMs": 15000,
+      "idempotent": false,
+      "scope": "local-modify",
+      "returns": "tab_id + url/title after jump",
+      "argsSpec": "url, tab?",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "tab": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "browser_history": {
+      "verb": "browser_history",
+      "riskClass": "R0",
+      "verdict": "ALLOW",
+      "requiresApproval": false,
+      "timeoutMs": 5000,
+      "idempotent": true,
+      "scope": "read",
+      "returns": "entries (url,title,visits)",
+      "argsSpec": "query?, limit?",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
           }
         }
       }

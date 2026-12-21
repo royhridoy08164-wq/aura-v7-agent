@@ -1,3 +1,17 @@
+- 2026-12-18 — v8.0 পর্যায় ২ (P1: Multi-step Automation + Job Ledger + Browser Workspace, PR #49): 
+  **৫ নতুন ভার্ব — মোট ৫১ → ৫৬**। `list_jobs`/`get_job` (R0) = **কাজের খতিয়ান** — প্রতিটি টাস্কের 
+  পরিকল্পনা, ধাপের অবস্থা, ফলাফল tasks টেবিলে লেখা হয় (আগে স্কিমা ছিল, লেখা হত না); রিস্টার্ট/রিবুটেও 
+  থাকে। `resume_job` (R2) = **অসমাপ্ত কাজ ফিরে নেওয়া** — শুধু যে ধাপগুলো হয়নি সেগুলোই চলে (সম্পন্ন কখনো 
+  পুনরায় নয়), CONFIRM ধাপ কখনো অটো-রান নয় (নতুন অনুমতি লাগবে), প্রতিটি ধাপ আবার policy+verify হয়। 
+  **ব্যর্থ ধাপে একটি বিকল্প পথ** (`alternatives.py`): click_element → find_on_screen+click_at (শুধু 
+  সত্যিকার প্রাপ্ত rect-এর কেন্দ্রে), play_youtube/search_web → open_url, set_wifi/bluetooth → 
+  সংশ্লিষ্ট সেটিংস পেজ (সৎ আংশিক), navigate_tab → open_url; প্রতিটি বিকল্প policy-হোল্ড (CONFIRM হলে 
+  অটো নয়)। `navigate_tab` (R2) + `browser_history` (R0) = **ব্রাউজার ওয়ার্কস্পেস পূর্ণ** (নতুন ট্যাব=open_url 
+  managed, সার্চ=search_web, ইউটিউব=play_youtube আগেই ছিল); হিস্ট্রি শুধু পড়া (Chrome/Edge/managed 
+  Profile-এর History কপি করে, কুকি/পাসওয়ার্ড নয়)। verifier-এ v8 প্রমাণ-শেপ (১০টি); গোল্ডেন-রুল 
+  প্রম্পটে বহু-ধাপ+বিকল্প+খতিয়ানের বাক্য। টেস্ট: `tests/test_v8_phase2.py` ১৬টি। 
+  গেট: pytest 386/8skip (একই Playwright-env ব্যতিক্রম), audit 90/0/1, vitest 133/133, tsc 0, build ✓
+
 - 2026-12-18 — v8.0 পর্যায় ১ (Screen Intelligence + Windows Navigation, PR #48): 
   **5 নতুন ভার্ব — মোট ৪৬ → ৫১**: `get_brightness` (R0) / `set_brightness` (R1) / `adjust_brightness` (R1) 
   ফিক্সড-আর্গ PowerShell WMI + **read-back যাচাই** (OS না মানলে `verified:false` — সংখ্যা ফেরত, ইকো নয়; 
