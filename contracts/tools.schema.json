@@ -44,12 +44,15 @@
         "get_volume",
         "get_weather",
         "list_browser_tabs",
+        "list_directory",
         "list_jobs",
         "list_wifi_networks",
         "media_control",
         "move_window",
         "navigate_tab",
         "open_app",
+        "open_file",
+        "open_folder",
         "open_url",
         "open_windows_settings",
         "play_youtube",
@@ -59,6 +62,7 @@
         "record_screen",
         "remember_memory",
         "resume_job",
+        "reveal_file",
         "run_shell",
         "scroll",
         "search_contact",
@@ -68,6 +72,7 @@
         "set_brightness",
         "set_mute",
         "set_value",
+        "set_voice_lock",
         "set_volume",
         "set_wifi_state",
         "submit_form",
@@ -1646,6 +1651,121 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 50
+          }
+        }
+      }
+    },
+    "list_directory": {
+      "verb": "list_directory",
+      "riskClass": "R0",
+      "verdict": "ALLOW",
+      "requiresApproval": false,
+      "timeoutMs": 5000,
+      "idempotent": true,
+      "scope": "read",
+      "returns": "entries (name, is_dir, bytes)",
+      "argsSpec": "path",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "open_folder": {
+      "verb": "open_folder",
+      "riskClass": "R1",
+      "verdict": "ALLOW",
+      "requiresApproval": false,
+      "timeoutMs": 10000,
+      "idempotent": false,
+      "scope": "local-reversible",
+      "returns": "path + shell_accepted",
+      "argsSpec": "path",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "reveal_file": {
+      "verb": "reveal_file",
+      "riskClass": "R1",
+      "verdict": "ALLOW",
+      "requiresApproval": false,
+      "timeoutMs": 10000,
+      "idempotent": false,
+      "scope": "local-reversible",
+      "returns": "path + revealed",
+      "argsSpec": "path",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "open_file": {
+      "verb": "open_file",
+      "riskClass": "R2",
+      "verdict": "CONFIRM",
+      "requiresApproval": true,
+      "timeoutMs": 15000,
+      "idempotent": false,
+      "scope": "local-modify",
+      "returns": "path + opened (document)",
+      "argsSpec": "path",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "set_voice_lock": {
+      "verb": "set_voice_lock",
+      "riskClass": "R2",
+      "verdict": "CONFIRM",
+      "requiresApproval": true,
+      "timeoutMs": 15000,
+      "idempotent": false,
+      "scope": "local-modify",
+      "returns": "setting + enabled",
+      "argsSpec": "enabled",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
           }
         }
       }

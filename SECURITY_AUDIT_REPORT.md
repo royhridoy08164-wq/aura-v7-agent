@@ -84,3 +84,18 @@ is bounded by the session and the plan step cap.
 No credential leakage paths, no path-traversal holes in file verbs, no
 approval-replay vectors, no untrusted-plan-author vectors, no shell execution
 path, no dependency CVEs at scan time.
+
+---
+
+## v8.0 addendum (2026-12-20)
+
+| Change | Security effect | Pinned by |
+|---|---|---|
+| `open_file` (R2) | Executables/scripts (.exe/.bat/.ps1/.lnk/.hta + 22 more) **always** refused — even after approval; running code stays `open_app`'s allow-list | `test_v8_phase4.py` |
+| `open_folder`/`reveal_file`/`list_directory` | Fixed-argv explorer launches (no shell string from user text); allow-roots enforced at handler AND policy (`FILE_VERBS`) | `test_v8_phase4.py` |
+| `set_voice_lock` (R2) | Security setting change requires the approval card (master prompt rule); locked audio path = reads only | `test_v8_phase4.py` |
+| VoiceGuard burst cap | Max 8 mutating voice calls / 60 s — runaway loops cannot spam state | `test_v8_phase4.py` |
+| Job ledger | Resumes re-run ONLY unfinished ALLOW steps; CONFIRM steps demand a fresh approval; completed steps never re-run | `test_v8_phase2.py` |
+| Speaker biometrics | **NOT IMPLEMENTED — declared honestly**; no fake voiceprint shipped | user manual §8 |
+
+No invariant regressed: run_shell R5-deny · voice R0/R1-only · key in keyring · webview cannot widen tools.

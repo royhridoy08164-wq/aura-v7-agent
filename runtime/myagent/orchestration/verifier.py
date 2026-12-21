@@ -52,6 +52,11 @@ _REQUIRED: dict[str, tuple[str, ...]] = {
     "resume_job": ("job_id", "resumed", "completed"),
     "navigate_tab": ("tab_id", "url", "navigated"),
     "browser_history": ("entries", "count", "sources"),
+    "list_directory": ("path", "entries", "count", "truncated"),
+    "open_folder": ("path", "exists", "opened", "shell_accepted"),
+    "reveal_file": ("path", "exists", "revealed", "shell_accepted"),
+    "open_file": ("path", "exists", "opened", "document"),
+    "set_voice_lock": ("setting", "enabled", "changed"),
     # Phase 3 — window + keyboard/mouse: each verb's proof that the OS actually did it
     "focus_window": ("window", "focused"),
     "close_window": ("window", "closed"),
@@ -181,6 +186,21 @@ def _valid(result: Mapping, verb: str, data: Mapping) -> bool:
     if verb == "browser_history":
         return (isinstance(data.get("entries"), list) and isinstance(data.get("count"), int)
                 and isinstance(data.get("sources"), list))
+    if verb == "list_directory":
+        return (isinstance(data.get("entries"), list) and isinstance(data.get("count"), int)
+                and isinstance(data.get("truncated"), bool) and _nonempty_string(data, "path"))
+    if verb == "open_folder":
+        return (data.get("exists") is True and data.get("opened") is True
+                and data.get("shell_accepted") is True)
+    if verb == "reveal_file":
+        return (data.get("exists") is True and data.get("revealed") is True
+                and data.get("shell_accepted") is True)
+    if verb == "open_file":
+        return (data.get("exists") is True and data.get("opened") is True
+                and data.get("document") is True)
+    if verb == "set_voice_lock":
+        return (data.get("setting") == "voice_lock" and isinstance(data.get("enabled"), bool)
+                and data.get("changed") is True)
     if verb == "get_volume":
         return (isinstance(data.get("level"), int) and 0 <= data["level"] <= 100
                 and isinstance(data.get("muted"), bool))

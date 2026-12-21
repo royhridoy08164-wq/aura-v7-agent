@@ -239,10 +239,10 @@ def test_v8_registry_has_the_five_new_verbs():
         assert verb in TOOLS
 
 
-def test_model_contract_is_56_verbs_with_honest_classes():
+def test_model_contract_is_61_verbs_with_honest_classes():
     model = json.loads((ROOT / "review_assets" / "AURA_v7_model.json").read_text(encoding="utf-8"))
     by = {t["verb"]: t for t in model["tools"]}
-    assert len(by) == 56
+    assert len(by) == 61
     assert by["get_brightness"]["cls"] == "R0"
     assert by["set_brightness"]["cls"] == "R1"
     assert by["adjust_brightness"]["cls"] == "R1"

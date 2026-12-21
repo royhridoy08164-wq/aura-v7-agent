@@ -113,3 +113,18 @@ Windows laptop) · **NOT IMPLEMENTED**.
 | v7.9 system_doctor diagnostics verb | PASS (tests; laptop pending) |
 | v7.9 recall_memory voice tool (set 18) | PASS (tests; laptop pending) |
 | v7.9 ChatGPT-style conversation tabs | PASS (vitest; laptop pending) |
+
+## v8.0 master prompt — capability matrix (2026-12-20)
+
+| Capability (master prompt) | Status | Evidence |
+|---|---|---|
+| 1. Visual Screen Intelligence | PASS (CI) · laptop NOT TESTED | find_on_screen (UIA rect + labelled vision), verify_screen (deterministic), OCR extract; `tests/test_v8_intelligence.py` |
+| 2. Autonomous Computer Control | PASS | click_at/click_element/type_keys/scroll/window verbs; audit 90/0/1 |
+| 3. Intelligent Navigation + verify | PASS (CI) · real backlight NOT TESTED | brightness trio with read-back verification, ms-settings URIs, set_wifi/bt; honest failure without WMI |
+| 4. Multi-Application (Explorer/Chrome/Settings) | PASS (CI) | list_directory/open_folder/reveal_file/open_file (executables refused always), tab verbs; `tests/test_v8_phase4.py` |
+| 5. Browser Workspace | PASS (CI) | open_url managed, search_web, play_youtube, tabs, navigate_tab, browser_history (read-only) |
+| 6. Long-term Memory + work history | PASS | memory vault (consent), job ledger (tasks table, survives restart), MemoryGraph UI; `JobsPanel.test.tsx`, `MemoryGraph.test.tsx` |
+| 7. Task planning + verify + alternatives | PASS | Planner 8-step budget, `_execute` verify-per-step, alternatives.py one detour per failure; `test_v8_phase2.py` |
+| Golden rule (never assume a click) | PASS | GOLDEN_RULE_WORKFLOW in every plan prompt; verify_screen workflow tests |
+| Permission rule (delete/install/security) | PASS | R2/R4 approval cards, set_voice_lock is R2, voice path R0/R1 only; `JobsPanel.test.tsx` approval pin |
+| Voice guard (honest scope) | PASS | voice lock + burst cap; **speaker biometrics NOT IMPLEMENTED (declared)** — `test_v8_phase4.py` |

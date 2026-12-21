@@ -2,8 +2,8 @@
 
 Generated from `AURA_v7_model.json` by `agent/gen_contracts.py`. Do not edit by hand.
 
-- verbs: **56**
-- approval-required: **20**
+- verbs: **61**
+- approval-required: **22**
 - denied: **1**
 
 | verb | class | verdict | approval | timeout | idempotent | scope |
@@ -16,6 +16,7 @@ Generated from `AURA_v7_model.json` by `agent/gen_contracts.py`. Do not edit by 
 | `get_volume` | R0 | ALLOW | no | 5s | yes | read |
 | `get_weather` | R0 | ALLOW | no | 5s | yes | read |
 | `list_browser_tabs` | R0 | ALLOW | no | 5s | yes | read |
+| `list_directory` | R0 | ALLOW | no | 5s | yes | read |
 | `list_jobs` | R0 | ALLOW | no | 5s | yes | read |
 | `list_wifi_networks` | R0 | ALLOW | no | 5s | yes | read |
 | `read_file` | R0 | ALLOW | no | 5s | yes | read |
@@ -32,10 +33,12 @@ Generated from `AURA_v7_model.json` by `agent/gen_contracts.py`. Do not edit by 
 | `media_control` | R1 | ALLOW | no | 10s | no | local-reversible |
 | `move_window` | R1 | ALLOW | no | 10s | no | local-reversible |
 | `open_app` | R1 | ALLOW | no | 10s | no | local-reversible |
+| `open_folder` | R1 | ALLOW | no | 10s | no | local-reversible |
 | `open_url` | R1 | ALLOW | no | 10s | no | local-reversible |
 | `open_windows_settings` | R1 | ALLOW | no | 10s | no | local-reversible |
 | `play_youtube` | R1 | ALLOW | no | 10s | no | local-reversible |
 | `remember_memory` | R1 | ALLOW | no | 10s | no | local-reversible |
+| `reveal_file` | R1 | ALLOW | no | 10s | no | local-reversible |
 | `scroll` | R1 | ALLOW | no | 10s | no | local-reversible |
 | `set_brightness` | R1 | ALLOW | no | 10s | no | local-reversible |
 | `set_mute` | R1 | ALLOW | no | 10s | no | local-reversible |
@@ -53,10 +56,12 @@ Generated from `AURA_v7_model.json` by `agent/gen_contracts.py`. Do not edit by 
 | `find_on_screen` | R2 | CONFIRM | yes | 15s | no | local-modify |
 | `forget_memory` | R2 | CONFIRM | yes | 15s | no | local-modify |
 | `navigate_tab` | R2 | CONFIRM | yes | 15s | no | local-modify |
+| `open_file` | R2 | CONFIRM | yes | 15s | no | local-modify |
 | `record_screen` | R2 | CONFIRM | yes | 15s | no | local-modify |
 | `resume_job` | R2 | CONFIRM | yes | 15s | no | local-modify |
 | `set_bluetooth_state` | R2 | CONFIRM | yes | 15s | no | local-modify |
 | `set_value` | R2 | CONFIRM | yes | 15s | no | local-modify |
+| `set_voice_lock` | R2 | CONFIRM | yes | 15s | no | local-modify |
 | `set_wifi_state` | R2 | CONFIRM | yes | 15s | no | local-modify |
 | `type_keys` | R2 | CONFIRM | yes | 15s | no | local-modify |
 | `write_file` | R2 | CONFIRM | yes | 15s | no | local-modify |

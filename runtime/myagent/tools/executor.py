@@ -148,6 +148,55 @@ def _trash(ex: Executor, a: dict) -> dict:
     return {"trash_id": dest.name, "restorable_from": str(dest), "original": str(p)}
 
 
+def _fileops_of(ex: Executor):
+    from .fileops import FileOps
+    ops = getattr(ex, "fileops", None) or FileOps()
+    setattr(ex, "fileops", ops)
+    return ops
+
+
+def _list_directory(ex: Executor, a: dict) -> dict:
+    p = ex._p(a["path"])
+    ex._verify_roots(p)
+    return _fileops_of(ex).list_directory(p)
+
+
+def _open_folder(ex: Executor, a: dict) -> dict:
+    """v8.0 — the screenshot gap: navigate File Explorer to a folder."""
+    p = ex._p(a["path"])
+    ex._verify_roots(p)
+    return _fileops_of(ex).open_folder(p)
+
+
+def _reveal_file(ex: Executor, a: dict) -> dict:
+    """v8.0 — select a file in Explorer (`explorer /select,`): the user's
+    "তুমি সিলেক্ট করে ওপেন করো" — we show exactly where the file lives."""
+    p = ex._p(a["path"])
+    ex._verify_roots(p)
+    return _fileops_of(ex).reveal_file(p)
+
+
+def _open_file(ex: Executor, a: dict) -> dict:
+    """v8.0 — open a DOCUMENT with its default app. Executables are refused
+    always (even after approval): running code is open_app's allow-list job."""
+    p = ex._p(a["path"])
+    ex._verify_roots(p)
+    return _fileops_of(ex).open_file(p)
+
+
+def _set_voice_lock(ex: Executor, a: dict) -> dict:
+    """Security setting — R2: the approval card is the master prompt's rule."""
+    from ..security.voice_guard import VoiceGuard
+    from ..storage.db import Store
+    import os as _os
+    guard = getattr(ex, "guard", None)
+    if guard is None:
+        data_dir = pathlib.Path(_os.environ.get("AURA_HOME", pathlib.Path.home() / ".aura"))
+        guard = VoiceGuard(conn=Store(data_dir / "aura.db").conn)
+        setattr(ex, "guard", guard)
+    return guard.set_lock(bool(a["enabled"]))
+
+
 def _open_app(ex: Executor, a: dict) -> dict:
     """v7.1: really launches. Allow-list key only — the path comes from the list,
     never from the caller, and the evidence carries the OS's own pid + window title."""
@@ -718,6 +767,11 @@ TOOLS: dict[str, Callable[[Executor, dict], dict]] = {
     "resume_job": _resume_job,
     "navigate_tab": _navigate_tab,
     "browser_history": _browser_history,
+    "list_directory": _list_directory,
+    "open_folder": _open_folder,
+    "reveal_file": _reveal_file,
+    "open_file": _open_file,
+    "set_voice_lock": _set_voice_lock,
     "list_browser_tabs": _list_browser_tabs,
     # v7.3 — live weather, screenshot, bounded screen recording (ADR-029).
     "get_weather": _get_weather,
